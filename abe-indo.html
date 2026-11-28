@@ -199,6 +199,7 @@ tr.weak{background:var(--org-l);font-weight:800}
     <span class="pill" id="hud-prog">Q 1/25</span>
   </div>
   <div class="hud-group">
+    <span class="pill hidden" id="hud-timer">⏱️ 30:00</span>
     <span class="pill org" id="hud-coins">🪙 0</span>
     <span class="pill" id="hud-mode">✏️ Practice</span>
     <button class="icon-btn" id="btn-mute" aria-label="Mute Sound">🔊</button>
@@ -321,6 +322,15 @@ tr.weak{background:var(--org-l);font-weight:800}
     </div>
   </section>
 </main>
+
+<div id="mod-timeup" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>⏰ Time is up!<span class="id-sub">Waktu habis!</span></h2>
+    <div class="cast-row"><svg width="96" height="96" class="bob"><use href="#char-zuzu"/></svg></div>
+    <p>Great effort, Abe! Let's see your report.<span class="id-sub">Usaha yang hebat, Abe! Ayo lihat laporanmu.</span></p>
+    <button class="btn-org" id="btn-timeup-ok" style="margin-top:10px">🏆 See Report<span class="btn-sub">Lihat Laporan</span></button>
+  </div>
+</div>
 
 <div id="mod-cap" class="modal-bg hidden">
   <div class="modal-card">
@@ -650,6 +660,13 @@ function updateHud(){
   document.getElementById("hud-prog").textContent = `Q ${Math.min(state.idx+1,TOTAL_Q)}/${TOTAL_Q}`;
   document.getElementById("hud-coins").textContent = `🪙 ${state.coins}`;
   document.getElementById("hud-mode").textContent = state.mode === "test" ? "📝 Test" : "✏️ Practice";
+  const tEl = document.getElementById("hud-timer");
+  if(state.mode === "test"){
+    const rem = Math.max(0, TOTAL_SEC - state.elapsedSec);
+    tEl.textContent = `${rem <= 60 ? "⏳" : "⏱️"} ${fmtTime(rem)}`;
+    tEl.classList.remove("hidden");
+    tEl.classList.toggle("org", rem <= 300);       // last 5 minutes: orange pill (icon and numbers also change)
+  } else tEl.classList.add("hidden");
   document.getElementById("btn-mute").textContent = muted ? "🔇" : "🔊";
   const rightCnt = Object.values(state.answers).filter(a=>a.ok).length;
   const wrongCnt = Object.values(state.answers).filter(a=>!a.ok).length;
@@ -661,11 +678,18 @@ function startTimer(){
   if(timerId) clearInterval(timerId);
   timerId = setInterval(()=>{
     if(paused || state.finished || !state.timerStarted) return;
+    if(state.timeUp) return;
     state.elapsedSec++;
+    if(state.mode === "test") updateHud();
     if(state.elapsedSec % 5 === 0) saveState();
-    if(state.elapsedSec >= TOTAL_SEC && !state.capShown){
-      state.capShown = true; saveState();
-      document.getElementById("mod-cap").classList.remove("hidden");
+    if(state.elapsedSec >= TOTAL_SEC){
+      if(state.mode === "test"){
+        state.timeUp = true; saveState(); stopSpeak();
+        document.getElementById("mod-timeup").classList.remove("hidden");
+      } else if(!state.capShown){
+        state.capShown = true; saveState();
+        document.getElementById("mod-cap").classList.remove("hidden");
+      }
     }
   }, 1000);
 }
@@ -1092,7 +1116,7 @@ function buildReportText(){
     `Abe Bisa Bercerita - Year 1 Indonesian Acquisition Report`,
     `Score: ${r.totalRight} out of ${TOTAL_Q} (${r.pct}%)`,
     `Mode: ${state.mode === "test" ? "Test (one try)" : "Practice (score = right on the first try)"}`,
-    `Time used: ${r.mins}m ${r.secs}s`
+    `Time used: ${r.mins}m ${r.secs}s${state.timeUp ? " (time ran out at 30 minutes)" : ""}`
   ];
   if(r.unanswered) lines.push(`Not answered: ${r.unanswered}`);
   lines.push(``, `Score by Topic:`);
@@ -1136,7 +1160,7 @@ function finishGame(){
   }
 
   document.getElementById("rep-score").textContent = `${r.totalRight} out of ${TOTAL_Q} (${r.pct}%)`;
-  document.getElementById("rep-meta").innerHTML = `${state.mode === "test" ? "Test" : "Practice (first try)"} • Time used: ${r.mins}m ${r.secs}s${r.unanswered ? " • Not answered: "+r.unanswered : ""}<span class="id-sub">Waktu: ${r.mins}m ${r.secs}d</span>`;
+  document.getElementById("rep-meta").innerHTML = `${state.mode === "test" ? "Test" : "Practice (first try)"} • Time used: ${r.mins}m ${r.secs}s${state.timeUp ? " • Time is up" : ""}${r.unanswered ? " • Not answered: "+r.unanswered : ""}<span class="id-sub">Waktu: ${r.mins}m ${r.secs}d</span>`;
 
   const tbody = document.getElementById("rep-topics");
   tbody.innerHTML = "";
@@ -1200,6 +1224,7 @@ document.getElementById("btn-map").onclick = ()=> renderMap();
 document.getElementById("btn-toggle-sb").onclick = ()=> document.getElementById("map-sb-panel").classList.toggle("hidden");
 document.getElementById("btn-speak").onclick = speak;
 document.getElementById("btn-cap-ok").onclick = ()=> document.getElementById("mod-cap").classList.add("hidden");
+document.getElementById("btn-timeup-ok").onclick = ()=>{ document.getElementById("mod-timeup").classList.add("hidden"); finishGame(); };
 document.getElementById("btn-next-q").onclick = nextStep;
 document.getElementById("btn-les-next").onclick = ()=>{
   if(state.idx >= TOTAL_Q){ finishGame(); return; }
