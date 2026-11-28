@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abe's Me Book">
+<title>Abe's Me Book</title>
+<style>
+:root{
+  --bg:#F0F7FF;--card:#FFFFFF;--blue:#0057B8;--blue-d:#003D82;--blue-l:#D9EBFF;
+  --org:#FF6B00;--org-d:#CC5500;--org-l:#FFE6D1;--ink:#132030;
+  --ok:#0E7C3A;--ok-bg:#DCFCE7;--no:#B91C1C;--no-bg:#FEE2E2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);overscroll-behavior:none;touch-action:manipulation}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{border:3px solid var(--ink);border-radius:18px;font-size:24px;font-weight:800;min-height:64px;min-width:64px;padding:10px 18px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-org{background:var(--org);color:#fff}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-soft{background:var(--blue-l)}
+.hidden{display:none!important}
+.id-sub{display:block;font-size:18px;font-weight:600;color:#475569;margin-top:2px;line-height:1.25}
+.btn-sub{display:block;font-size:15px;font-weight:700;opacity:.9;margin-top:2px;line-height:1.15}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#fff;border-bottom:3px solid var(--ink);flex-shrink:0;flex-wrap:wrap}
+.hud-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:3px solid var(--ink);border-radius:999px;font-size:21px;font-weight:800;background:var(--blue-l)}
+.pill.org{background:var(--org-l)}
+.icon-btn{padding:6px 12px;font-size:20px;border-radius:14px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center}
+.screen{width:100%;max-width:940px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.card{width:100%;background:var(--card);border:4px solid var(--ink);border-radius:24px;padding:18px;box-shadow:0 6px 0 var(--ink)}
+h1{font-size:36px;margin:4px 0;text-align:center;color:var(--blue)}
+h2{font-size:28px;margin:4px 0;text-align:center}
+p{font-size:24px;line-height:1.35;margin:6px 0}
+.cast-row{display:flex;align-items:flex-end;justify-content:center;gap:16px;flex-wrap:wrap}
+.char-box{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;font-size:21px;font-weight:800;text-align:center;max-width:260px;box-shadow:0 3px 0 var(--ink)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bob{animation:bob 1.8s ease-in-out infinite}
+/* Live Scoreboard Bar */
+.sb-strip{width:100%;background:#EFF6FF;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sb-metric{font-size:21px;font-weight:800}
+.sb-detail{width:100%;background:#F8FAFC;border:3px solid var(--ink);border-radius:16px;padding:12px;margin-top:8px}
+.sb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+@media(max-width:640px){.sb-grid{grid-template-columns:1fr}}
+.sb-item{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:700}
+/* Path map */
+.map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}
+@media(max-width:680px){.map-grid{grid-template-columns:repeat(2,1fr)}}
+.stone{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;border:4px solid var(--ink);border-radius:22px;background:#E2E8F0;min-height:112px;text-align:center}
+.stone.done{background:var(--ok-bg);border-color:var(--ok)}
+.stone.curr{background:var(--org-l);border-color:var(--org);box-shadow:0 5px 0 var(--ink)}
+.stone-num{font-size:24px;font-weight:900}
+.stone-lbl{font-size:17px;font-weight:700;margin-top:2px}
+.stone-stars{font-size:22px;margin-top:4px;letter-spacing:2px}
+/* Question area */
+.q-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap}
+.q-tag{font-size:20px;font-weight:800;background:var(--org-l);border:2px solid var(--ink);padding:4px 12px;border-radius:12px}
+.q-prompt{font-size:28px;font-weight:800;margin:10px 0;line-height:1.25}
+.visual-stage{width:100%;min-height:136px;background:#F8FAFC;border:3px solid #94A3B8;border-radius:18px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.vis-group{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#fff;border:3px solid var(--blue);border-radius:16px;align-items:center;justify-content:center}
+.vis-op{font-size:38px;font-weight:900;color:var(--org);padding:0 4px}
+.vis-chip{font-size:30px;font-weight:900;padding:8px 14px;background:#fff;border:3px solid var(--ink);border-radius:14px;min-width:64px;text-align:center}
+.opts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;margin-top:10px}
+@media(max-width:560px){.opts-grid{grid-template-columns:1fr}}
+.opt-btn{font-size:26px;padding:14px;background:#fff;text-align:center}
+.opt-btn.picked{background:var(--blue);color:#fff}
+.opt-btn.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt-btn.wrong{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+/* Blocks builder */
+.blocks-tray{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:center;min-height:112px;width:100%;padding:10px;background:#EFF6FF;border:3px solid var(--blue);border-radius:16px}
+.ten-rod{width:24px;height:96px;background:var(--org);border:3px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:repeat(10,1fr)}
+.ten-rod span{border-bottom:1px solid rgba(0,0,0,.35)}
+.one-cube{width:26px;height:26px;background:var(--blue);border:3px solid var(--ink);border-radius:6px}
+/* Match columns */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.match-col{display:flex;flex-direction:column;gap:10px}
+.match-btn.paired{background:var(--ok-bg);border-color:var(--ok);opacity:.85}
+/* Number line */
+.nl-scroll{width:100%;overflow-x:auto;padding:12px 4px}
+.nl-row{display:flex;gap:6px;justify-content:center;min-width:640px}
+.nl-tick{min-width:54px;min-height:64px;padding:6px 4px;font-size:22px;border-radius:14px}
+.nl-tick.start-pt{background:var(--blue-l);border-color:var(--blue)}
+/* Feedback banner */
+.fb-box{width:100%;border:4px solid var(--ink);border-radius:20px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.fb-box.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb-box.no{background:var(--no-bg);border-color:var(--no)}
+.fb-head{font-size:28px;font-weight:900;display:flex;align-items:center;gap:10px}
+.badge-shape{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:26px;color:#fff;font-weight:900}
+.shape-circle{background:var(--ok);border-radius:50%}
+.shape-diamond{background:var(--no);border-radius:8px;transform:rotate(45deg)}
+.shape-diamond span{transform:rotate(-45deg);display:block}
+/* Report table */
+table{width:100%;border-collapse:collapse;font-size:21px;margin:8px 0}
+th,td{border:2px solid var(--ink);padding:8px 10px;text-align:left}
+th{background:var(--blue-l)}
+tr.weak{background:var(--org-l);font-weight:800}
+.modal-bg{position:fixed;inset:0;background:rgba(19,32,48,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-card{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;text-align:center}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:12px auto}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="char-bolo" viewBox="0 0 120 120">
+      <circle cx="60" cy="66" r="44" fill="#14B8A6" stroke="#132030" stroke-width="5"/>
+      <polygon points="44,24 52,10 60,22" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <polygon points="62,22 72,10 78,25" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <circle cx="45" cy="52" r="10" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="75" cy="52" r="10" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="47" cy="52" r="5" fill="#132030"/>
+      <circle cx="77" cy="52" r="5" fill="#132030"/>
+      <path d="M46 70 Q60 82 74 70" fill="none" stroke="#132030" stroke-width="4" stroke-linecap="round"/>
+      <rect x="34" y="78" width="52" height="30" rx="10" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <line x1="34" y1="86" x2="20" y2="78" stroke="#132030" stroke-width="4"/>
+      <line x1="86" y1="86" x2="100" y2="78" stroke="#132030" stroke-width="4"/>
+    </symbol>
+    <symbol id="char-zuzu" viewBox="0 0 120 120">
+      <rect x="42" y="10" width="12" height="28" rx="6" fill="#FF8C24" stroke="#132030" stroke-width="4"/>
+      <rect x="66" y="10" width="12" height="28" rx="6" fill="#FF8C24" stroke="#132030" stroke-width="4"/>
+      <rect x="34" y="28" width="52" height="82" rx="26" fill="#FF8C24" stroke="#132030" stroke-width="5"/>
+      <circle cx="48" cy="54" r="9" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="72" cy="54" r="9" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="48" cy="54" r="4" fill="#132030"/>
+      <circle cx="72" cy="54" r="4" fill="#132030"/>
+      <ellipse cx="60" cy="72" rx="14" ry="10" fill="#FFE6D1" stroke="#132030" stroke-width="3"/>
+      <path d="M53 72 Q60 79 67 72" fill="none" stroke="#132030" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="char-pocket" viewBox="0 0 120 120">
+      <line x1="60" y1="10" x2="60" y2="26" stroke="#132030" stroke-width="5"/>
+      <circle cx="60" cy="10" r="7" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <rect x="24" y="26" width="72" height="74" rx="16" fill="#3B82F6" stroke="#132030" stroke-width="5"/>
+      <circle cx="60" cy="56" r="18" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="60" cy="56" r="8" fill="#132030"/>
+      <rect x="42" y="82" width="36" height="8" rx="4" fill="#132030"/>
+    </symbol>
+    <symbol id="item-apple" viewBox="0 0 60 60">
+      <circle cx="30" cy="34" r="20" fill="#EF4444" stroke="#132030" stroke-width="4"/>
+      <path d="M30 14 Q36 4 44 10 Q38 18 30 14" fill="#22C55E" stroke="#132030" stroke-width="3"/>
+    </symbol>
+    <symbol id="item-orange" viewBox="0 0 60 60">
+      <circle cx="30" cy="32" r="20" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <circle cx="30" cy="12" r="4" fill="#16A34A" stroke="#132030" stroke-width="2"/>
+    </symbol>
+    <symbol id="item-box" viewBox="0 0 60 60">
+      <rect x="10" y="14" width="40" height="36" rx="6" fill="#FACC15" stroke="#132030" stroke-width="4"/>
+      <line x1="10" y1="26" x2="50" y2="26" stroke="#132030" stroke-width="4"/>
+    </symbol>
+    <symbol id="item-can" viewBox="0 0 60 60">
+      <rect x="16" y="10" width="28" height="42" rx="6" fill="#38BDF8" stroke="#132030" stroke-width="4"/>
+      <rect x="16" y="22" width="28" height="16" fill="#FF6B00" stroke="#132030" stroke-width="3"/>
+    </symbol>
+    <symbol id="item-star" viewBox="0 0 60 60">
+      <polygon points="30,6 37,22 54,24 41,35 45,52 30,43 15,52 19,35 6,24 23,22" fill="#FACC15" stroke="#132030" stroke-width="4"/>
+    </symbol>
+    <symbol id="vis-right-angle" viewBox="0 0 120 100">
+      <polyline points="24,18 24,80 96,80" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="24,62 42,62 42,80" fill="none" stroke="#FF6B00" stroke-width="5"/>
+    </symbol>
+    <symbol id="vis-acute" viewBox="0 0 120 100">
+      <polyline points="16,80 104,80" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <polyline points="16,80 96,38" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <path d="M44 80 A28 28 0 0 0 40 66" fill="none" stroke="#FF6B00" stroke-width="5"/>
+    </symbol>
+    <symbol id="vis-obtuse" viewBox="0 0 120 100">
+      <polyline points="40,80 108,80" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <polyline points="40,80 8,36" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <path d="M62 80 A22 22 0 0 0 31 64" fill="none" stroke="#FF6B00" stroke-width="5"/>
+    </symbol>
+    <symbol id="vis-ruler-short" viewBox="0 0 140 60">
+      <rect x="10" y="14" width="76" height="32" rx="6" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <line x1="28" y1="14" x2="28" y2="26" stroke="#132030" stroke-width="3"/>
+      <line x1="48" y1="14" x2="48" y2="26" stroke="#132030" stroke-width="3"/>
+      <line x1="68" y1="14" x2="68" y2="26" stroke="#132030" stroke-width="3"/>
+    </symbol>
+    <symbol id="vis-ruler-long" viewBox="0 0 140 60">
+      <rect x="10" y="14" width="120" height="32" rx="6" fill="#0057B8" stroke="#132030" stroke-width="4"/>
+      <line x1="30" y1="14" x2="30" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="50" y1="14" x2="50" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="70" y1="14" x2="70" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="90" y1="14" x2="90" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="110" y1="14" x2="110" y2="26" stroke="#fff" stroke-width="3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header id="hud" class="hidden">
+  <div class="hud-group">
+    <button class="icon-btn btn-soft" id="btn-home" aria-label="Home">🏠 Home<span class="btn-sub">Awal</span></button>
+    <button class="icon-btn btn-soft" id="btn-map" aria-label="Map">🗺️ Map<span class="btn-sub">Peta</span></button>
+    <span class="pill" id="hud-prog">Q 1/25</span>
+  </div>
+  <div class="hud-group">
+    <span class="pill org" id="hud-coins">🪙 0</span>
+    <span class="pill" id="hud-mode">✏️ Practice</span>
+    <button class="icon-btn" id="btn-mute" aria-label="Mute Sound">🔊</button>
+    <button class="icon-btn" id="btn-pause" aria-label="Pause Game">⏸️</button>
+  </div>
+</header>
+
+<main>
+  <section id="scr-start" class="screen">
+    <div class="card" style="text-align:center">
+      <h1>📖 Abe's Me Book</h1>
+      <span class="id-sub" style="font-size:20px;font-weight:700">Buku Aku Abe • Kesadaran Diri Kelas 1</span>
+      <p style="font-weight:800;color:var(--org-d)">25 Questions • 5 Mini Lessons<span class="id-sub">25 Soal • 5 Pelajaran Mini</span></p>
+      <p style="font-size:21px;font-weight:700">Practice: try again if it is not right.<span class="id-sub">Latihan: coba lagi kalau belum tepat.</span>Test: one answer, then next question.<span class="id-sub">Ujian: satu jawaban, lalu soal berikutnya.</span></p>
+      <div class="cast-row" style="margin:14px 0">
+        <div class="char-box">
+          <div class="bubble">Hello, Abe!<span class="id-sub">Halo, Abe!</span></div>
+          <svg width="96" height="96" class="bob"><use href="#char-bolo"/></svg>
+          <strong>Bolo</strong>
+        </div>
+        <div class="char-box">
+          <div class="bubble">Take your time!<span class="id-sub">Pelan-pelan saja!</span></div>
+          <svg width="96" height="96" class="bob"><use href="#char-zuzu"/></svg>
+          <strong>Zuzu</strong>
+        </div>
+        <div class="char-box">
+          <div class="bubble">All feelings are okay!<span class="id-sub">Semua perasaan boleh!</span></div>
+          <svg width="96" height="96" class="bob"><use href="#char-pocket"/></svg>
+          <strong>Pocket</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+        <button class="btn-org" id="btn-start-practice" style="font-size:28px;padding:16px 28px">✏️ Practice<span class="btn-sub">Latihan: boleh coba lagi</span></button>
+        <button class="btn-blue" id="btn-start-test" style="font-size:28px;padding:16px 28px">📝 Test<span class="btn-sub">Ujian: satu kali jawab</span></button>
+        <button class="btn-ok hidden" id="btn-resume" style="font-size:28px;padding:16px 28px">🔄 Resume Game<span class="btn-sub">Lanjutkan</span></button>
+      </div>
+      <div style="margin-top:16px">
+        <button class="icon-btn" id="btn-parent-open" style="font-size:20px;min-height:52px">🔒 Parent<span class="btn-sub">Orang Tua</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-map" class="screen hidden">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0">🗺️ Abe's Me Path<span class="id-sub">Jalur Aku Abe (5 Pelajaran Mini)</span></h2>
+        <button class="btn-org" id="btn-go-q">Play Next ➡️<span class="btn-sub">Mainkan</span></button>
+      </div>
+      <div class="sb-strip" style="margin-top:10px">
+        <span class="sb-metric" id="map-sb-score">🏆 Score: 0/25</span>
+        <button class="icon-btn btn-soft" id="btn-toggle-sb">📊 Scoreboard<span class="btn-sub">Papan Skor</span></button>
+      </div>
+      <div id="map-sb-panel" class="sb-detail hidden">
+        <div style="font-size:20px;font-weight:800">Topic Progress / Kemajuan Topik:</div>
+        <div class="sb-grid" id="map-sb-topics"></div>
+      </div>
+      <div class="map-grid" id="map-grid" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="scr-q" class="screen hidden">
+    <div class="card">
+      <div class="q-top">
+        <span class="q-tag" id="q-unit">Unit 1 • Whole Numbers</span>
+        <button class="icon-btn btn-soft" id="btn-speak" aria-label="Listen" style="min-height:52px">🔊 Listen<span class="btn-sub">Dengar</span></button>
+        <span class="pill" style="font-size:19px;padding:4px 12px" id="q-live-score">✓ 0 • ✗ 0</span>
+      </div>
+      <div class="q-prompt" id="q-text"></div>
+      <div id="q-body"></div>
+      <div id="q-fb" class="fb-box hidden">
+        <div class="fb-head" id="fb-head"></div>
+        <div id="fb-exp" style="font-size:23px;font-weight:700"></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn-blue" id="btn-next-q">Next ➡️<span class="btn-sub">Lanjut</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-lesson" class="screen hidden">
+    <div class="card" style="text-align:center">
+      <h2 id="les-title">Lesson 1 Complete!</h2>
+      <div style="font-size:52px;margin:8px 0" id="les-stars">⭐⭐⭐</div>
+      <p style="font-size:25px;font-weight:800" id="les-coin-msg">+1 Coin earned!</p>
+      <div class="cast-row" style="margin:10px 0">
+        <div class="char-box">
+          <div class="bubble" id="les-cheer">Great job, Abe!</div>
+          <svg width="104" height="104" class="bob"><use href="#char-bolo"/></svg>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <button class="btn-org" id="btn-les-next">Next ➡️<span class="btn-sub">Berikutnya</span></button>
+        <button class="btn-soft" id="btn-les-map">View Map 🗺️<span class="btn-sub">Lihat Peta</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-report" class="screen hidden">
+    <div class="card">
+      <h1>🏆 Abe's Self-Awareness Report<span class="id-sub">Laporan Kesadaran Diri Abe</span></h1>
+      <div style="text-align:center;margin:10px 0">
+        <div style="font-size:44px;font-weight:900;color:var(--blue)" id="rep-score">0 / 25 (0%)</div>
+        <p style="font-weight:700" id="rep-meta">Time used: 0m 0s</p>
+      </div>
+      <h2>📊 Score by Topic<span class="id-sub">Skor per Topik</span></h2>
+      <table>
+        <thead><tr><th>Topic / Topik</th><th>Score / Skor</th></tr></thead>
+        <tbody id="rep-topics"></tbody>
+      </table>
+      <div id="rep-wrong-wrap">
+        <h2>📝 Questions to Review<span class="id-sub">Soal untuk Diulang</span></h2>
+        <div id="rep-wrongs"></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+        <button class="btn-org" id="btn-share">📤 Send to Dad<span class="btn-sub">Kirim ke Ayah</span></button>
+        <button class="btn-blue" id="btn-copy">📋 Copy Report<span class="btn-sub">Salin Laporan</span></button>
+        <button class="btn-soft" id="btn-play-again">🔄 New Game<span class="btn-sub">Main Lagi</span></button>
+      </div>
+      <p id="copy-msg" style="text-align:center;font-weight:800;color:var(--ok)"></p>
+    </div>
+  </section>
+</main>
+
+<div id="mod-cap" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>⏰ 30 minutes!<span class="id-sub">30 menit!</span></h2>
+    <div class="cast-row"><svg width="96" height="96" class="bob"><use href="#char-zuzu"/></svg></div>
+    <p>Finish this lesson, then take a rest.<span class="id-sub">Selesaikan pelajaran ini, lalu istirahat.</span></p>
+    <button class="btn-org" id="btn-cap-ok" style="margin-top:10px">OK 👍<span class="btn-sub">Oke</span></button>
+  </div>
+</div>
+
+<div id="mod-pause" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>⏸️ Paused<span class="id-sub">Dijeda</span></h2>
+    <p>Timer paused. Progress saved.<span class="id-sub">Waktu berhenti. Kemajuan tersimpan.</span></p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <button class="btn-org" id="btn-unpause">▶️ Resume<span class="btn-sub">Lanjutkan</span></button>
+      <button class="btn-soft" id="btn-pause-home">🏠 Home Screen<span class="btn-sub">Halaman Awal</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="mod-parent" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>🔒 Parent Area<span class="id-sub">Area Orang Tua</span></h2>
+    <div id="pin-view">
+      <p>Enter PIN:<span class="id-sub">Masukkan PIN:</span></p>
+      <div id="pin-dots" style="font-size:32px;letter-spacing:8px;font-weight:900;margin:8px 0">_ _ _ _</div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <button class="btn-soft" id="btn-pin-close" style="margin-top:10px">Close<span class="btn-sub">Tutup</span></button>
+    </div>
+    <div id="parent-data" class="hidden" style="text-align:left">
+      <p><strong>Past Attempts / Riwayat Main:</strong></p>
+      <div id="history-list"></div>
+      <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px">
+        <button class="btn-org" id="btn-reset-all">🗑️ Reset Data<span class="btn-sub">Hapus Data</span></button>
+        <button class="btn-blue" id="btn-parent-done">Done<span class="btn-sub">Selesai</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const _mem = {};
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return _mem[k] ?? null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ _mem[k]=String(v); } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){ delete _mem[k]; } }
+const BANK = [
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😀"], "opts": ["Happy", "Sad", "Angry", "Scared"], "ans": "Happy", "exp": "This face feels happy.", "expId": "Wajah ini terlihat senang."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😢"], "opts": ["Sad", "Happy", "Angry", "Surprised"], "ans": "Sad", "exp": "This face feels sad.", "expId": "Wajah ini terlihat sedih."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😠"], "opts": ["Angry", "Happy", "Sleepy", "Surprised"], "ans": "Angry", "exp": "This face feels angry.", "expId": "Wajah ini terlihat marah."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😨"], "opts": ["Scared", "Happy", "Proud", "Sleepy"], "ans": "Scared", "exp": "This face feels scared.", "expId": "Wajah ini terlihat takut."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😴"], "opts": ["Sleepy", "Angry", "Excited", "Scared"], "ans": "Sleepy", "exp": "This face feels sleepy.", "expId": "Wajah ini terlihat mengantuk."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😮"], "opts": ["Surprised", "Sad", "Sleepy", "Angry"], "ans": "Surprised", "exp": "This face feels surprised.", "expId": "Wajah ini terlihat terkejut."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😟"], "opts": ["Worried", "Proud", "Excited", "Silly"], "ans": "Worried", "exp": "This face feels worried.", "expId": "Wajah ini terlihat khawatir."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["🤩"], "opts": ["Excited", "Sad", "Worried", "Sleepy"], "ans": "Excited", "exp": "This face feels excited.", "expId": "Wajah ini terlihat bersemangat."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "How does this face feel?", "qId": "Perasaan apa yang ditunjukkan wajah ini?", "chips": ["😌"], "opts": ["Calm", "Angry", "Scared", "Worried"], "ans": "Calm", "exp": "This face feels calm.", "expId": "Wajah ini terlihat tenang."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "mch", "q": "Match the face to the feeling.", "qId": "Cocokkan wajah dengan perasaannya.", "pairs": [["😀", "Happy"], ["😢", "Sad"], ["😠", "Angry"]], "exp": "Happy, sad, angry.", "expId": "Senang, sedih, marah."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "mch", "q": "Match the face to the feeling.", "qId": "Cocokkan wajah dengan perasaannya.", "pairs": [["😨", "Scared"], ["😴", "Sleepy"], ["😮", "Surprised"]], "exp": "Scared, sleepy, surprised.", "expId": "Takut, mengantuk, terkejut."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "tf", "q": "Everyone has feelings.", "qId": "Semua orang punya perasaan.", "ans": "True", "exp": "Yes. Everyone has feelings.", "expId": "Ya. Semua orang punya perasaan."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "tf", "q": "Only children have feelings.", "qId": "Hanya anak-anak yang punya perasaan.", "ans": "False", "exp": "Grown-ups have feelings too.", "expId": "Orang dewasa juga punya perasaan."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "tf", "q": "Your feelings can change during the day.", "qId": "Perasaanmu bisa berubah sepanjang hari.", "ans": "True", "exp": "Yes. You can feel happy, then sad, then calm.", "expId": "Ya. Kamu bisa senang, lalu sedih, lalu tenang."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "tf", "q": "It is wrong to feel sad.", "qId": "Merasa sedih itu salah.", "ans": "False", "exp": "All feelings are okay. What we do with them matters.", "expId": "Semua perasaan boleh. Yang penting adalah apa yang kita lakukan."},
+  {"u": "Unit 1", "t": "Feelings", "tId": "Perasaan", "type": "vis_seq", "q": "Which word is the opposite of happy?", "qId": "Kata mana yang berlawanan dengan senang?", "opts": ["Sad", "Excited", "Proud", "Silly"], "ans": "Sad", "exp": "The opposite of happy is sad.", "expId": "Lawan kata senang adalah sedih."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Abe's balloon pops. How does he feel?", "qId": "Balon Abe meletus. Bagaimana perasaannya?", "chips": ["🎈💥"], "opts": ["Sad", "Proud", "Sleepy", "Silly"], "ans": "Sad", "exp": "Losing something you like can make you sad.", "expId": "Kehilangan sesuatu yang kamu suka bisa membuat sedih."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "A friend gives Abe a present. How does he feel?", "qId": "Teman memberi Abe hadiah. Bagaimana perasaannya?", "chips": ["🎁"], "opts": ["Happy", "Angry", "Scared", "Sick"], "ans": "Happy", "exp": "A kind gift can make you happy.", "expId": "Hadiah yang baik membuat senang."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "There is loud thunder at night. How might Abe feel?", "qId": "Ada guntur keras di malam hari. Bagaimana perasaan Abe?", "chips": ["⛈️"], "opts": ["Scared", "Proud", "Silly", "Hungry"], "ans": "Scared", "exp": "Loud, sudden noises can feel scary.", "expId": "Suara keras yang tiba-tiba bisa menakutkan."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Someone takes Abe's toy without asking. How does he feel?", "qId": "Seseorang mengambil mainan Abe tanpa izin. Bagaimana perasaannya?", "chips": ["🧸"], "opts": ["Angry", "Sleepy", "Proud", "Excited"], "ans": "Angry", "exp": "Unfair things can make us angry.", "expId": "Hal yang tidak adil bisa membuat kita marah."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Abe wins a game he practised for. How does he feel?", "qId": "Abe menang dalam permainan yang ia latih. Bagaimana perasaannya?", "chips": ["🏆"], "opts": ["Proud", "Scared", "Sad", "Sick"], "ans": "Proud", "exp": "Doing well after trying hard makes us proud.", "expId": "Berhasil setelah berusaha membuat kita bangga."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "It is Abe's first day in a new class. He might feel...", "qId": "Hari pertama Abe di kelas baru. Ia mungkin merasa...", "chips": ["🏫"], "opts": ["Nervous", "Sleepy", "Silly", "Hungry"], "ans": "Nervous", "exp": "New places can make us nervous.", "expId": "Tempat baru bisa membuat kita gugup."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Abe did not sleep well. How might he feel?", "qId": "Abe tidak tidur nyenyak. Bagaimana perasaannya?", "chips": ["🛏️"], "opts": ["Tired", "Excited", "Proud", "Scared"], "ans": "Tired", "exp": "Not enough sleep makes us tired.", "expId": "Kurang tidur membuat kita lelah."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Abe's friend is sick and cannot play. Abe feels...", "qId": "Teman Abe sakit dan tidak bisa bermain. Abe merasa...", "chips": ["🤒"], "opts": ["Sad", "Angry", "Proud", "Silly"], "ans": "Sad", "exp": "We feel sad when a friend cannot play.", "expId": "Kita sedih saat teman tidak bisa bermain."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Why might a child feel proud?", "qId": "Mengapa seorang anak bisa merasa bangga?", "opts": ["They finished something hard", "Someone took their toy", "It is dark", "They are hungry"], "ans": "They finished something hard", "exp": "Finishing something hard makes us proud.", "expId": "Menyelesaikan hal sulit membuat kita bangga."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Why might a child feel angry?", "qId": "Mengapa seorang anak bisa merasa marah?", "opts": ["Someone broke their toy on purpose", "They got a hug", "They won a prize", "They ate lunch"], "ans": "Someone broke their toy on purpose", "exp": "Being treated unfairly can make us angry.", "expId": "Diperlakukan tidak adil bisa membuat marah."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Why might a child feel scared?", "qId": "Mengapa seorang anak bisa merasa takut?", "opts": ["A big dog barks loudly", "They get a hug", "They find a sticker", "They hear a song"], "ans": "A big dog barks loudly", "exp": "Loud, big things can feel scary.", "expId": "Hal besar dan keras bisa terasa menakutkan."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "vis_seq", "q": "Why might a child feel sad?", "qId": "Mengapa seorang anak bisa merasa sedih?", "opts": ["Their friend moved away", "They won a game", "They got ice cream", "They found a toy"], "ans": "Their friend moved away", "exp": "Missing someone can make us sad.", "expId": "Merindukan seseorang bisa membuat sedih."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "mch", "q": "Match what happened to the feeling.", "qId": "Cocokkan kejadian dengan perasaannya.", "pairs": [["🎁 Gets a present", "Happy"], ["⛈️ Loud thunder", "Scared"], ["🎈💥 Balloon pops", "Sad"]], "exp": "Present is happy, thunder is scary, popped balloon is sad.", "expId": "Hadiah senang, guntur menakutkan, balon meletus sedih."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "mch", "q": "Match what happened to the feeling.", "qId": "Cocokkan kejadian dengan perasaannya.", "pairs": [["🏆 Wins a game", "Proud"], ["🧸 Toy taken", "Angry"], ["🛏️ No sleep", "Tired"]], "exp": "Win is proud, taken toy is angry, no sleep is tired.", "expId": "Menang bangga, mainan diambil marah, kurang tidur lelah."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "tf", "q": "Different people can feel different things about the same thing.", "qId": "Orang berbeda bisa merasa berbeda tentang hal yang sama.", "ans": "True", "exp": "Yes. Everyone's feelings are their own.", "expId": "Ya. Perasaan setiap orang berbeda."},
+  {"u": "Unit 1", "t": "Why I Feel", "tId": "Kenapa Aku Merasa", "type": "tf", "q": "Feelings always have a cause.", "qId": "Perasaan selalu ada sebabnya.", "ans": "True", "exp": "Something happens, then we feel.", "expId": "Ada kejadian, lalu kita merasa."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "You feel very angry. What can help you calm down?", "qId": "Kamu sangat marah. Apa yang bisa membuatmu tenang?", "opts": ["Take deep breaths", "Hit something", "Throw your toy", "Scream at a friend"], "ans": "Take deep breaths", "exp": "Deep breaths help the body calm down.", "expId": "Napas dalam membantu tubuh tenang."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "You feel upset. Which one helps?", "qId": "Kamu merasa kesal. Mana yang membantu?", "opts": ["Count to 10 slowly", "Break a toy", "Hurt a friend", "Run away without telling"], "ans": "Count to 10 slowly", "exp": "Counting slowly gives you time to calm down.", "expId": "Menghitung pelan memberi waktu untuk tenang."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "You feel scared. Who can you tell?", "qId": "Kamu merasa takut. Kepada siapa kamu bercerita?", "opts": ["A trusted grown-up", "No one", "A stranger", "The wall"], "ans": "A trusted grown-up", "exp": "A trusted grown-up can help you feel safe.", "expId": "Orang dewasa yang kamu percaya bisa membuatmu merasa aman."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "You feel worried before a test. What can help?", "qId": "Kamu khawatir sebelum ujian. Apa yang membantu?", "opts": ["Take slow breaths", "Tear the paper", "Say you are sick", "Shout"], "ans": "Take slow breaths", "exp": "Slow breaths help worried feelings.", "expId": "Napas pelan membantu rasa khawatir."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "Breathe in through your nose. Then...", "qId": "Tarik napas lewat hidung. Lalu...", "chips": ["👃 in"], "opts": ["Breathe out slowly", "Hold it forever", "Shout", "Run"], "ans": "Breathe out slowly", "exp": "In slowly, out slowly.", "expId": "Tarik pelan, hembuskan pelan."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "Your friend is upset. What can you do?", "qId": "Temanmu sedang kesal. Apa yang bisa kamu lakukan?", "opts": ["Ask if they are okay", "Laugh at them", "Ignore them", "Take their toy"], "ans": "Ask if they are okay", "exp": "Being kind helps a friend feel better.", "expId": "Bersikap baik membantu teman merasa lebih baik."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "What can you say when you feel angry?", "qId": "Apa yang bisa kamu katakan saat marah?", "opts": ["I feel angry. I need a break.", "You are bad!", "I hate everyone!", "Nothing. I will hit."], "ans": "I feel angry. I need a break.", "exp": "Using words is a calm way to share big feelings.", "expId": "Memakai kata-kata adalah cara tenang untuk berbagi perasaan."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "vis_seq", "q": "You feel sad. What can help?", "qId": "Kamu merasa sedih. Apa yang membantu?", "opts": ["Ask for a hug", "Hide forever", "Hurt someone", "Break something"], "ans": "Ask for a hug", "exp": "A hug or talking can help when we are sad.", "expId": "Pelukan atau bercerita bisa membantu saat sedih."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "tf", "q": "Deep breaths can help your body feel calm.", "qId": "Napas dalam bisa membuat tubuhmu tenang.", "ans": "True", "exp": "Yes. Slow breaths calm your body.", "expId": "Ya. Napas pelan menenangkan tubuh."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "tf", "q": "Shouting at a friend is a good way to calm down.", "qId": "Berteriak pada teman adalah cara yang baik untuk tenang.", "ans": "False", "exp": "Shouting can hurt feelings. Take a breath instead.", "expId": "Berteriak bisa menyakiti perasaan. Tarik napas saja."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "tf", "q": "It is okay to feel angry.", "qId": "Boleh merasa marah.", "ans": "True", "exp": "Feeling angry is okay. We choose a safe way to show it.", "expId": "Marah itu boleh. Kita pilih cara yang aman untuk menunjukkannya."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "tf", "q": "It is okay to hurt someone when you are angry.", "qId": "Boleh menyakiti orang saat marah.", "ans": "False", "exp": "We never hurt others. We use calm words.", "expId": "Kita tidak menyakiti orang lain. Kita pakai kata-kata tenang."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "tf", "q": "Asking for help is a good idea when your feelings are big.", "qId": "Meminta bantuan itu baik saat perasaanmu besar.", "ans": "True", "exp": "Yes. Grown-ups and friends can help.", "expId": "Ya. Orang dewasa dan teman bisa membantu."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "tf", "q": "A quiet break can help you feel calm.", "qId": "Istirahat di tempat tenang bisa membantumu tenang.", "ans": "True", "exp": "Yes. A quiet spot helps you calm down.", "expId": "Ya. Tempat tenang membantu kamu tenang."},
+  {"u": "Unit 1", "t": "Calm Down", "tId": "Tenangkan Diri", "type": "mch", "q": "Match the feeling to something that helps.", "qId": "Cocokkan perasaan dengan hal yang membantu.", "pairs": [["Angry", "deep breaths"], ["Sad", "ask for a hug"], ["Scared", "tell a grown-up"]], "exp": "Breathe when angry, hug when sad, tell a grown-up when scared.", "expId": "Tarik napas saat marah, peluk saat sedih, cerita pada orang dewasa saat takut."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Abe shares his snack with a friend. This is being...", "qId": "Abe berbagi camilan dengan teman. Ini disebut...", "chips": ["🍪"], "opts": ["Kind", "Messy", "Loud", "Sleepy"], "ans": "Kind", "exp": "Sharing is a kind thing to do.", "expId": "Berbagi adalah perbuatan baik."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Abe keeps trying to ride his bike after he falls. This is...", "qId": "Abe terus mencoba naik sepeda setelah jatuh. Ini disebut...", "chips": ["🚲"], "opts": ["Never giving up", "Giving up", "Being lazy", "Being bossy"], "ans": "Never giving up", "exp": "He keeps trying. That is a strength.", "expId": "Ia terus mencoba. Itu kekuatan."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Abe tells the truth even when it is hard. This is being...", "qId": "Abe berkata jujur walau sulit. Ini disebut...", "opts": ["Honest", "Rude", "Silly", "Lazy"], "ans": "Honest", "exp": "Telling the truth is being honest.", "expId": "Berkata benar itu jujur."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Abe helps a friend who fell down. This is being...", "qId": "Abe menolong teman yang jatuh. Ini disebut...", "opts": ["Caring", "Selfish", "Bossy", "Noisy"], "ans": "Caring", "exp": "Helping others is caring.", "expId": "Menolong orang lain itu peduli."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "A strength is something you are...", "qId": "Kekuatan adalah sesuatu yang kamu...", "opts": ["Good at", "Afraid of", "Tired of", "Bored of"], "ans": "Good at", "exp": "A strength is something you are good at.", "expId": "Kekuatan adalah hal yang kamu kuasai."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "What is a goal?", "qId": "Apa itu tujuan?", "opts": ["Something you want to learn or do", "A kind of food", "A bad feeling", "A sleepy time"], "ans": "Something you want to learn or do", "exp": "A goal is what you want to do or learn.", "expId": "Tujuan adalah hal yang ingin kamu pelajari atau lakukan."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Which is a good goal for Abe?", "qId": "Mana tujuan yang baik untuk Abe?", "opts": ["Read one short book by Friday", "Never make a mistake", "Be perfect at everything", "Win every game"], "ans": "Read one short book by Friday", "exp": "A good goal is small and possible.", "expId": "Tujuan yang baik itu kecil dan bisa dicapai."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Abe wants to learn to swim. What is a good first step?", "qId": "Abe ingin belajar berenang. Apa langkah pertama yang baik?", "chips": ["🏊"], "opts": ["Practise a little each week", "Stop trying", "Say it is too hard", "Wait and do nothing"], "ans": "Practise a little each week", "exp": "Small steps help us reach goals.", "expId": "Langkah kecil membantu kita mencapai tujuan."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Abe is good at drawing. Which goal fits his strength?", "qId": "Abe pandai menggambar. Tujuan mana yang cocok?", "chips": ["🎨"], "opts": ["Draw a picture for a friend", "Never draw again", "Throw away the crayons", "Draw on the wall"], "ans": "Draw a picture for a friend", "exp": "Use your strength to do something good.", "expId": "Gunakan kekuatanmu untuk hal baik."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "How do you feel when you reach a goal?", "qId": "Bagaimana perasaanmu saat mencapai tujuan?", "opts": ["Proud", "Scared", "Angry", "Sleepy"], "ans": "Proud", "exp": "Reaching a goal makes us proud.", "expId": "Mencapai tujuan membuat kita bangga."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "vis_seq", "q": "Which sentence shows a positive trait?", "qId": "Kalimat mana yang menunjukkan sifat positif?", "opts": ["I am kind", "I am bad at everything", "I am useless", "I give up"], "ans": "I am kind", "exp": "Kind is a positive trait.", "expId": "Baik hati adalah sifat positif."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "tf", "q": "Everyone has strengths.", "qId": "Setiap orang punya kekuatan.", "ans": "True", "exp": "Yes. Everyone is good at something.", "expId": "Ya. Setiap orang pandai dalam sesuatu."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "tf", "q": "Everyone is exactly the same.", "qId": "Semua orang persis sama.", "ans": "False", "exp": "Everyone is different and special.", "expId": "Setiap orang berbeda dan istimewa."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "tf", "q": "You can get better at things by practising.", "qId": "Kamu bisa makin baik dengan berlatih.", "ans": "True", "exp": "Yes. Practice helps us grow.", "expId": "Ya. Latihan membuat kita berkembang."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "tf", "q": "Only grown-ups have strengths.", "qId": "Hanya orang dewasa yang punya kekuatan.", "ans": "False", "exp": "Children have strengths too.", "expId": "Anak-anak juga punya kekuatan."},
+  {"u": "Unit 2", "t": "My Strengths", "tId": "Kekuatanku", "type": "mch", "q": "Match the action to the trait.", "qId": "Cocokkan perbuatan dengan sifatnya.", "pairs": [["Shares a snack", "Kind"], ["Tells the truth", "Honest"], ["Tries again", "Never gives up"]], "exp": "Sharing is kind, truth is honest, trying again is never giving up.", "expId": "Berbagi baik hati, berkata benar jujur, mencoba lagi pantang menyerah."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "Your class moves to a new room today. What can you do?", "qId": "Kelasmu pindah ke ruang baru hari ini. Apa yang bisa kamu lakukan?", "chips": ["🏫"], "opts": ["Stay calm and follow your teacher", "Cry and refuse to go", "Run away", "Hide under a desk"], "ans": "Stay calm and follow your teacher", "exp": "Staying calm helps us with changes.", "expId": "Tenang membantu kita menghadapi perubahan."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "It rains, so the picnic is cancelled. What is a good idea?", "qId": "Hujan, jadi piknik batal. Apa ide yang baik?", "chips": ["🌧️"], "opts": ["Play a game inside", "Be angry all day", "Cry loudly", "Break the umbrella"], "ans": "Play a game inside", "exp": "We can make a new plan.", "expId": "Kita bisa membuat rencana baru."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "Your tower falls down. What is the best thing to do?", "qId": "Menaramu roboh. Apa yang terbaik dilakukan?", "chips": ["🧱"], "opts": ["Take a breath and build it again", "Kick the blocks", "Never play again", "Blame a friend"], "ans": "Take a breath and build it again", "exp": "Breathe, then try again.", "expId": "Tarik napas, lalu coba lagi."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "You cannot tie your shoes yet. What can you do?", "qId": "Kamu belum bisa mengikat tali sepatu. Apa yang bisa kamu lakukan?", "chips": ["👟"], "opts": ["Keep trying and ask for help", "Say you will never learn", "Throw the shoes", "Wait for someone to do it forever"], "ans": "Keep trying and ask for help", "exp": "Trying and asking for help helps us learn.", "expId": "Mencoba dan meminta bantuan membantu kita belajar."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "Two friends want the same toy. What is a good plan?", "qId": "Dua teman ingin mainan yang sama. Apa rencana yang baik?", "chips": ["🧸"], "opts": ["Take turns", "Grab it", "Break it", "Tell a lie"], "ans": "Take turns", "exp": "Taking turns solves the problem fairly.", "expId": "Bergiliran menyelesaikan masalah dengan adil."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "How have you changed since you were a baby?", "qId": "Apa yang berubah sejak kamu bayi?", "chips": ["👶", "→", "🧒"], "opts": ["I am bigger and can do more", "I am exactly the same", "I am smaller", "I cannot walk"], "ans": "I am bigger and can do more", "exp": "We grow and learn new things.", "expId": "Kita tumbuh dan belajar hal baru."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "Your plan did not work. What can you do?", "qId": "Rencanamu tidak berhasil. Apa yang bisa kamu lakukan?", "opts": ["Try a new way", "Never try again", "Be angry at everyone", "Pretend it did not happen"], "ans": "Try a new way", "exp": "A new way might work.", "expId": "Cara baru mungkin berhasil."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "A new student joins your class. What can you do?", "qId": "Murid baru bergabung di kelasmu. Apa yang bisa kamu lakukan?", "chips": ["🧑‍🎓"], "opts": ["Say hello and be friendly", "Ignore them", "Tell them to go away", "Laugh at them"], "ans": "Say hello and be friendly", "exp": "Being friendly helps others feel welcome.", "expId": "Bersikap ramah membuat orang merasa diterima."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "vis_seq", "q": "First stay calm. Then what can you do about a problem?", "qId": "Pertama tenang. Lalu apa yang bisa kamu lakukan pada masalah?", "opts": ["Think of a way to fix it", "Shout", "Give up", "Run away"], "ans": "Think of a way to fix it", "exp": "Calm first, then solve.", "expId": "Tenang dulu, lalu cari jalan keluar."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "tf", "q": "Mistakes can help us learn.", "qId": "Kesalahan bisa membantu kita belajar.", "ans": "True", "exp": "Yes. We learn from mistakes.", "expId": "Ya. Kita belajar dari kesalahan."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "tf", "q": "When things change, we should give up.", "qId": "Saat keadaan berubah, kita harus menyerah.", "ans": "False", "exp": "We can stay calm and try something new.", "expId": "Kita bisa tetap tenang dan mencoba hal baru."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "tf", "q": "We grow and change every day.", "qId": "Kita tumbuh dan berubah setiap hari.", "ans": "True", "exp": "Yes. We are always growing.", "expId": "Ya. Kita selalu tumbuh."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "tf", "q": "Changes can feel hard at first.", "qId": "Perubahan bisa terasa sulit di awal.", "ans": "True", "exp": "Yes, and it gets easier with practice.", "expId": "Ya, dan jadi lebih mudah dengan latihan."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "tf", "q": "Trying again helps you get better.", "qId": "Mencoba lagi membuatmu makin baik.", "ans": "True", "exp": "Yes. Keep trying.", "expId": "Ya. Terus mencoba."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "mch", "q": "Match the problem to a good plan.", "qId": "Cocokkan masalah dengan rencana yang baik.", "pairs": [["Tower falls", "Build again"], ["Toy is taken", "Ask politely"], ["Rain today", "Play inside"]], "exp": "Build again, ask politely, play inside.", "expId": "Bangun lagi, minta dengan sopan, main di dalam."},
+  {"u": "Unit 2", "t": "Change & Try Again", "tId": "Berubah & Terus Mencoba", "type": "mch", "q": "Match the feeling to a plan.", "qId": "Cocokkan perasaan dengan rencana.", "pairs": [["Nervous about new class", "Take a deep breath"], ["Cannot do it yet", "Keep trying"], ["Plan did not work", "Try a new way"]], "exp": "Breathe, keep trying, try a new way.", "expId": "Tarik napas, terus mencoba, coba cara baru."}
+];
+
+const TOTAL_Q = 25;
+const TOPIC_QUOTAS = [
+  ["Feelings","Perasaan",5],
+  ["Why I Feel","Kenapa Aku Merasa",5],
+  ["Calm Down","Tenangkan Diri",5],
+  ["My Strengths","Kekuatanku",5],
+  ["Change & Try Again","Berubah & Terus Mencoba",5]
+];
+// 5 mini lessons x 5 questions. One topic per lesson. parts = [topic, how many]
+const LESSONS = [
+  {en:"Feelings",id:"Perasaan",parts:[["Feelings",5]]},
+  {en:"Why I Feel",id:"Kenapa Aku Merasa",parts:[["Why I Feel",5]]},
+  {en:"Calm Down",id:"Tenangkan Diri",parts:[["Calm Down",5]]},
+  {en:"My Strengths",id:"Kekuatanku",parts:[["My Strengths",5]]},
+  {en:"Change & Try Again",id:"Berubah & Terus Mencoba",parts:[["Change & Try Again",5]]}
+];
+const CHEERS = [
+  ["Great job, Abe!","Hebat, Abe!"],
+  ["Kind heart, Abe!","Hati yang baik, Abe!"],
+  ["Halfway hero!","Pahlawan setengah jalan!"],
+  ["Zuzu says awesome!","Zuzu bilang keren!"],
+  ["Super Me Champion!","Juara Aku Hebat!"]
+];
+// difficulty per BANK item, in file order: 1 easy, 2 medium, 3 hard (easy ones come first in each lesson)
+const LV = {
+  "Feelings":"1111122222211221",
+  "Why I Feel":"1111122222222323",
+  "Calm Down":"111212321121212",
+  "My Strengths":"1111223231211112",
+  "Change & Try Again":"1112212131112123"
+};
+const TOTAL_SEC = 1800; // soft cap: 30 minutes, only a gentle message, never ends the game
+const STORE_KEY = "abe_self_save_v5";
+const HIST_KEY = "abe_self_hist_v5";
+const MUTE_KEY = "abe_self_mute_v5";
+const SEEN_KEY = "abe_self_seen_v5";
+
+function shuffleArr(arr){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildSessionQuestions(){
+  // every topic has a pool bigger than its quota. Questions Abe has not seen come first,
+  // so "play again" gives new ones until the pool runs out; then that topic starts over.
+  let seen = [];
+  try{ seen = JSON.parse(lsGet(SEEN_KEY) || "[]"); }catch(e){}
+  const seenSet = new Set(seen);
+  const picked = {};
+  TOPIC_QUOTAS.forEach(([topic,,quota])=>{
+    const lv = LV[topic] || "";
+    const pool = BANK.filter(q=>q.t === topic).map((q,i)=>({...q, id: topic+"|"+i, lv:+(lv[i]||2)}));
+    const fresh = shuffleArr(pool.filter(q=>!seenSet.has(q.id)));
+    const old = shuffleArr(pool.filter(q=>seenSet.has(q.id)));
+    let chosen = fresh.slice(0, quota);
+    if(chosen.length < quota){
+      chosen = chosen.concat(old.slice(0, quota - chosen.length));
+      pool.forEach(q=>seenSet.delete(q.id));      // pool used up: reset this topic
+    }
+    chosen.forEach(q=>{ seenSet.add(q.id); if(q.opts) q.opts = shuffleArr(q.opts); });
+    picked[topic] = chosen;
+  });
+  lsSet(SEEN_KEY, JSON.stringify([...seenSet]));
+  const out = [];
+  LESSONS.forEach(L=>{
+    const part = [];
+    L.parts.forEach(([topic,n])=>{ part.push(...picked[topic].splice(0,n)); });
+    part.sort((x,y)=>x.lv-y.lv);   // easy first, hard last
+    out.push(...part);
+  });
+  return out;
+}
+
+let sessionQs = [];
+let state = {
+  idx: 0, coins: 0, mode: "practice", tries: {}, elapsedSec: 0, capShown: false,
+  timerStarted: false, answers: {}, finished: false, qList: sessionQs
+};
+let muted = lsGet(MUTE_KEY) === "1";
+let timerId = null;
+let paused = false;
+let audioCtx = null;
+
+// Reliable iOS Safari Web Audio unlock & sound effects (right/wrong answers + lesson/end fanfare)
+// iPad Safari mutes Web Audio when the ringer/silent mode is on. Two fixes:
+// 1) tell iOS this page plays media ("playback"), 2) keep a silent <audio> loop running, which moves the page out of silent mode.
+let silentEl = null;
+function makeSilentWav(){
+  const n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o,t)=>{ for(let i=0;i<t.length;i++) v.setUint8(o+i, t.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true);
+  v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,8000,true);
+  v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,"data"); v.setUint32(40,n,true);
+  for(let i=0;i<n;i++) v.setUint8(44+i,128);          // 8-bit silence
+  return new Blob([buf], {type:"audio/wav"});
+}
+function unlockAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  try{
+    if(!silentEl){
+      silentEl = new Audio(URL.createObjectURL(makeSilentWav()));
+      silentEl.loop = true; silentEl.setAttribute("playsinline","");
+    }
+    if(silentEl.paused){ const pr = silentEl.play(); if(pr && pr.catch) pr.catch(()=>{}); }
+  }catch(e){}
+  try{
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state !== "running"){
+      audioCtx.resume();
+    }
+    if(audioCtx){
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    }
+  }catch(e){}
+}
+["touchstart","touchend","pointerdown","click"].forEach(ev=>{
+  document.addEventListener(ev, unlockAudio, {passive:true});
+});
+
+async function tone(freq, dur, type="sine", delay=0, vol=0.25){
+  if(muted) return;
+  unlockAudio();
+  if(!audioCtx) return;
+  if(audioCtx.state !== "running"){
+    try{ await audioCtx.resume(); }catch(e){}
+  }
+  const t = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+const sfx = {
+  ok: ()=> { tone(523.25,0.14,"triangle",0,0.28); tone(659.25,0.14,"triangle",0.11,0.28); tone(783.99,0.28,"triangle",0.22,0.3); },   // chime
+  no: ()=> { tone(130.81,0.38,"sawtooth",0,0.2); tone(138.59,0.38,"square",0,0.12); }                                                   // buzz
+};
+
+// ---- read aloud (speechSynthesis) ----
+function speakable(q){
+  const clean = t => String(t)
+    .replace(/[^\x00-\x7F↔→≈]/g," ")
+    .replace(/->/g," to ").replace(/→/g," to ").replace(/↔/g," and ").replace(/≈/g," about ")
+    .replace(/\+/g," plus ").replace(/ - /g," minus ").replace(/=/g," equals ")
+    .replace(/</g," is less than ").replace(/>/g," is more than ")
+    .replace(/\?/g," what ").replace(/\s+/g," ").trim();
+  let txt = clean(q.q);
+  const toks = (q.type==="pat") ? q.seq : (q.type==="vis_seq" && !/\d/.test(q.q)) ? q.chips : null;
+  if(toks){ const t = toks.map(clean).filter(Boolean).join(", "); if(t) txt += ". " + t; }
+  return txt;
+}
+function speak(){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    const q = state.qList[state.idx]; if(!q) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(speakable(q));
+    u.lang = "en-GB"; u.rate = 0.85; u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){} }
+
+function saveState(){ lsSet(STORE_KEY, JSON.stringify(state)); }
+function loadState(){
+  try{
+    const raw = lsGet(STORE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && typeof p.idx === "number" && Array.isArray(p.qList) && p.qList.length === TOTAL_Q && !p.finished) return p;
+    }
+  }catch(e){}
+  return null;
+}
+
+function showScreen(id){
+  ["scr-start","scr-map","scr-q","scr-lesson","scr-report"].forEach(s=>{
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+  document.getElementById("hud").classList.toggle("hidden", id === "scr-start");
+}
+
+function fmtTime(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return `${m}:${s}`;
+}
+
+function updateHud(){
+  document.getElementById("hud-prog").textContent = `Q ${Math.min(state.idx+1,TOTAL_Q)}/${TOTAL_Q}`;
+  document.getElementById("hud-coins").textContent = `🪙 ${state.coins}`;
+  document.getElementById("hud-mode").textContent = state.mode === "test" ? "📝 Test" : "✏️ Practice";
+  document.getElementById("btn-mute").textContent = muted ? "🔇" : "🔊";
+  const rightCnt = Object.values(state.answers).filter(a=>a.ok).length;
+  const wrongCnt = Object.values(state.answers).filter(a=>!a.ok).length;
+  document.getElementById("map-sb-score").textContent = `🏆 Score: ${rightCnt}/${TOTAL_Q}`;
+  document.getElementById("q-live-score").textContent = `✓ ${rightCnt} • ✗ ${wrongCnt}`;
+}
+
+function startTimer(){
+  if(timerId) clearInterval(timerId);
+  timerId = setInterval(()=>{
+    if(paused || state.finished || !state.timerStarted) return;
+    state.elapsedSec++;
+    if(state.elapsedSec % 5 === 0) saveState();
+    if(state.elapsedSec >= TOTAL_SEC && !state.capShown){
+      state.capShown = true; saveState();
+      document.getElementById("mod-cap").classList.remove("hidden");
+    }
+  }, 1000);
+}
+
+function renderMap(){
+  const grid = document.getElementById("map-grid");
+  grid.innerHTML = "";
+  const currLesson = Math.floor(state.idx / 5);
+  LESSONS.forEach((L, i)=>{
+    const start = i*5;
+    let rightCount = 0, answeredCount = 0;
+    for(let k=start; k<start+5; k++){
+      if(state.answers[k]){ answeredCount++; if(state.answers[k].ok) rightCount++; }
+    }
+    const div = document.createElement("div");
+    div.className = "stone" + (answeredCount===5 ? " done" : (i===currLesson ? " curr" : ""));
+    const stars = answeredCount===5 ? (rightCount===5?"⭐⭐⭐":rightCount>=3?"⭐⭐":"⭐") : "☆☆☆";
+    div.innerHTML = `<div class="stone-num">${answeredCount===5?"✓ ":""}L${i+1}</div>
+      <div class="stone-lbl">${L.en}<span class="id-sub" style="font-size:14px">${L.id}</span></div>
+      <div class="stone-stars">${stars}</div>`;
+    grid.appendChild(div);
+  });
+
+  const sbTopics = document.getElementById("map-sb-topics");
+  sbTopics.innerHTML = "";
+  getTopicStats().forEach(ts=>{
+    const d = document.createElement("div");
+    d.className = "sb-item";
+    d.innerHTML = `<span>${ts.topic}<span class="id-sub" style="font-size:14px">${ts.topicId}</span></span><span>${ts.right}/${ts.total}</span>`;
+    sbTopics.appendChild(d);
+  });
+
+  showScreen("scr-map");
+  updateHud();
+}
+
+let tempBuild = {tens:0, ones:0};
+let tempMatch = {left:null, pairs:{}};
+
+function renderQuestion(){
+  if(state.idx >= TOTAL_Q){ finishGame(); return; }
+  paused = false;
+  state.timerStarted = true;
+  const q = state.qList[state.idx];
+  document.getElementById("q-unit").textContent = `${q.u} • ${q.t} (${q.tId})`;
+  document.getElementById("q-text").innerHTML = `${state.idx+1}. ${q.q}<span class="id-sub">${q.qId}</span>`;
+  const fb = document.getElementById("q-fb");
+  fb.classList.add("hidden");
+  fb.className = "fb-box hidden";
+
+  const body = document.getElementById("q-body");
+  body.innerHTML = "";
+  const prev = state.answers[state.idx];
+
+  if(q.type === "cnt"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    for(let i=0;i<q.vis.n;i++){
+      stage.innerHTML += `<svg width="56" height="56"><use href="#item-${q.vis.icon}"/></svg>`;
+    }
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_add"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    const g1 = document.createElement("div"); g1.className = "vis-group";
+    for(let i=0;i<q.a;i++) g1.innerHTML += `<svg width="46" height="46"><use href="#item-${q.icon}"/></svg>`;
+    const op = document.createElement("div"); op.className = "vis-op"; op.textContent = "+";
+    const g2 = document.createElement("div"); g2.className = "vis-group";
+    for(let i=0;i<q.b;i++) g2.innerHTML += `<svg width="46" height="46"><use href="#item-${q.icon}"/></svg>`;
+    stage.append(g1, op, g2);
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_cmp"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.groups.forEach((g, idx)=>{
+      const box = document.createElement("div"); box.className = "vis-group";
+      for(let i=0;i<g.n;i++) box.innerHTML += `<svg width="44" height="44"><use href="#item-${g.icon}"/></svg>`;
+      stage.appendChild(box);
+      if(idx === 0){ const vs = document.createElement("div"); vs.className = "vis-op"; vs.textContent = "VS"; stage.appendChild(vs); }
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "est"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    const mk = (n,label)=>{
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px";
+      const g = document.createElement("div"); g.className = "vis-group";
+      g.style.maxWidth = n>12 ? "340px" : "200px";
+      for(let i=0;i<n;i++) g.innerHTML += `<svg width="30" height="30"><use href="#item-${q.est.icon}"/></svg>`;
+      const lb = document.createElement("div"); lb.className = "vis-chip"; lb.textContent = label;
+      wrap.append(g, lb);
+      return wrap;
+    };
+    stage.append(mk(q.est.ref, String(q.est.ref)), mk(q.est.n, "?"));
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_sym"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    stage.innerHTML = `<svg width="160" height="130"><use href="#${q.sym}"/></svg>`;
+    body.appendChild(stage);
+    if(q.opts) renderOptions(body, q.opts, prev);
+    else renderOptions(body, ["True","False"], prev);
+  }
+  else if(q.type === "vis_cmp_sym"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.syms.forEach((s, idx)=>{
+      stage.innerHTML += `<svg width="150" height="68"><use href="#${s}"/></svg>`;
+      if(idx === 0) stage.innerHTML += `<span class="vis-op">VS</span>`;
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_seq"){
+    if(q.chips){
+      const stage = document.createElement("div");
+      stage.className = "visual-stage";
+      q.chips.forEach(c=>{
+        const el = document.createElement("div"); el.className = "vis-chip"; el.textContent = c;
+        stage.appendChild(el);
+      });
+      body.appendChild(stage);
+    }
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "pat"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.seq.forEach(tok=>{
+      const tile = document.createElement("div");
+      tile.className = "vis-chip";
+      tile.style.fontSize = "36px";
+      tile.textContent = tok;
+      stage.appendChild(tile);
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "tf"){
+    if(q.chips){
+      const stage = document.createElement("div");
+      stage.className = "visual-stage";
+      q.chips.forEach(c=>{
+        const el = document.createElement("div"); el.className = "vis-chip"; el.textContent = c;
+        stage.appendChild(el);
+      });
+      body.appendChild(stage);
+    }
+    renderOptions(body, ["True","False"], prev);
+  }
+  else if(q.type === "nl"){
+    if(q.chips){
+      const stage = document.createElement("div");
+      stage.className = "visual-stage";
+      q.chips.forEach(c=>{
+        const el = document.createElement("div"); el.className = "vis-chip"; el.textContent = c;
+        stage.appendChild(el);
+      });
+      body.appendChild(stage);
+    }
+    const wrap = document.createElement("div");
+    wrap.className = "nl-scroll";
+    const row = document.createElement("div");
+    row.className = "nl-row";
+    for(let n=q.min; n<=q.max; n+=q.step){
+      const b = document.createElement("button");
+      b.className = "nl-tick";
+      b.textContent = n;
+      if(prev){
+        b.disabled = true;
+        if(String(n) === String(q.ans) && (prev.ok || state.mode === "practice")) b.classList.add("right");
+        else if(String(n) === String(prev.given) && String(n) !== String(q.ans)) b.classList.add("wrong");
+      } else if((state.tries[state.idx] || []).includes(String(n))){
+        b.disabled = true; b.classList.add("wrong");
+      } else {
+        b.onclick = ()=> submitAnswer(n);
+      }
+      row.appendChild(b);
+    }
+    wrap.appendChild(row);
+    body.appendChild(wrap);
+  }
+  else if(q.type === "bld"){
+    tempBuild = {tens:0, ones:0};
+    const tray = document.createElement("div");
+    tray.className = "blocks-tray";
+    const readout = document.createElement("div");
+    readout.style.cssText = "font-size:26px;font-weight:900;text-align:center;margin:8px 0";
+    readout.textContent = "= 0";
+    const ctrls = document.createElement("div");
+    ctrls.style.cssText = "display:flex;gap:12px;justify-content:center;flex-wrap:wrap";
+    const b10 = document.createElement("button"); b10.className="btn-org"; b10.innerHTML="+10<span class='btn-sub'>Puluhan</span>";
+    const b1 = document.createElement("button"); b1.className="btn-blue"; b1.innerHTML="+1<span class='btn-sub'>Satuan</span>";
+    const bClr = document.createElement("button"); bClr.innerHTML="Clear<span class='btn-sub'>Hapus</span>";
+    const bSub = document.createElement("button"); bSub.className="btn-ok"; bSub.innerHTML="✓ Check<span class='btn-sub'>Cek</span>";
+
+    function redrawBlocks(){
+      tray.innerHTML = "";
+      for(let i=0;i<tempBuild.tens;i++){
+        const r = document.createElement("div"); r.className="ten-rod";
+        r.innerHTML = "<span></span>".repeat(10);
+        tray.appendChild(r);
+      }
+      for(let i=0;i<tempBuild.ones;i++){
+        const c = document.createElement("div"); c.className="one-cube";
+        tray.appendChild(c);
+      }
+      readout.textContent = `= ${tempBuild.tens*10 + tempBuild.ones}`;
+    }
+    b10.onclick = ()=>{ if(tempBuild.tens<9){tempBuild.tens++; redrawBlocks();} };
+    b1.onclick = ()=>{ if(tempBuild.ones<15){tempBuild.ones++; redrawBlocks();} };
+    bClr.onclick = ()=>{ tempBuild={tens:0,ones:0}; redrawBlocks(); };
+    bSub.onclick = ()=>{ submitAnswer(tempBuild.tens*10 + tempBuild.ones); };
+    if(prev){
+      [b10,b1,bClr,bSub].forEach(x=>x.disabled=true);
+      readout.textContent = (state.mode === "test" && !prev.ok) ? `= ${prev.given}` : `= ${prev.given} (Target: ${q.target})`;
+    }
+    ctrls.append(b10,b1,bClr,bSub);
+    body.append(tray, readout, ctrls);
+  }
+  else if(q.type === "mch"){
+    tempMatch = {left:null, pairs:{}};
+    const wrap = document.createElement("div");
+    wrap.className = "match-wrap";
+    const colL = document.createElement("div"); colL.className = "match-col";
+    const colR = document.createElement("div"); colR.className = "match-col";
+    const lefts = shuffleArr(q.pairs.map(p=>p[0]));
+    const rights = shuffleArr(q.pairs.map(p=>p[1]));
+
+    lefts.forEach(txt=>{
+      const b = document.createElement("button");
+      b.textContent = txt;
+      if(prev) b.disabled = true;
+      b.onclick = ()=>{
+        colL.querySelectorAll("button").forEach(x=>x.classList.remove("picked"));
+        b.classList.add("picked");
+        tempMatch.left = txt;
+      };
+      colL.appendChild(b);
+    });
+    rights.forEach(txt=>{
+      const b = document.createElement("button");
+      b.textContent = txt;
+      if(prev) b.disabled = true;
+      b.onclick = ()=>{
+        if(!tempMatch.left) return;
+        tempMatch.pairs[tempMatch.left] = txt;
+        colL.querySelectorAll("button").forEach(x=>{
+          if(x.textContent === tempMatch.left){ x.classList.remove("picked"); x.classList.add("paired"); x.disabled=true; }
+        });
+        b.classList.add("paired"); b.disabled=true;
+        tempMatch.left = null;
+        if(Object.keys(tempMatch.pairs).length === q.pairs.length){
+          const allOk = q.pairs.every(p=>tempMatch.pairs[p[0]] === p[1]);
+          const summary = Object.entries(tempMatch.pairs).map(([k,v])=>`${k}->${v}`).join(", ");
+          submitAnswer(allOk ? "All Matched" : summary, allOk);
+        }
+      };
+      colR.appendChild(b);
+    });
+    wrap.append(colL, colR);
+    body.appendChild(wrap);
+  }
+
+  showScreen("scr-q");
+  updateHud();
+  if(prev) showFeedback(q, prev.ok);
+  else if((state.tries[state.idx]||[]).length) showFeedback(q, false);
+
+}
+
+function renderOptions(container, opts, prev){
+  const grid = document.createElement("div");
+  grid.className = "opts-grid";
+  const q = state.qList[state.idx];
+  opts.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    if(opt === "True") b.innerHTML = "✓ True<span class='btn-sub'>Benar</span>";
+    else if(opt === "False") b.innerHTML = "✗ False<span class='btn-sub'>Salah</span>";
+    else b.textContent = opt;
+
+    const tried = (state.tries[state.idx] || []);
+    if(prev){
+      b.disabled = true;
+      if(String(opt) === String(q.ans) && (prev.ok || state.mode === "practice")) b.classList.add("right");
+      else if(String(opt) === String(prev.given) && String(opt) !== String(q.ans)) b.classList.add("wrong");
+    } else if(tried.includes(String(opt))){
+      b.disabled = true; b.classList.add("wrong");
+    } else {
+      b.onclick = ()=> submitAnswer(opt);
+    }
+    grid.appendChild(b);
+  });
+  container.appendChild(grid);
+}
+
+const MAX_TRIES = 3;
+function submitAnswer(given, overrideOk){
+  if(state.answers[state.idx]) return;
+  stopSpeak();
+  state.timerStarted = true;
+  const q = state.qList[state.idx];
+  const expected = q.type === "bld" ? q.target : (q.type === "mch" ? "All Matched" : q.ans);
+  const ok = typeof overrideOk === "boolean" ? overrideOk : (String(given) === String(expected));
+  const shownCorrect = q.type === "mch" ? q.pairs.map(p=>`${p[0]}->${p[1]}`).join(", ") : String(expected);
+  const tr = state.tries[state.idx] || (state.tries[state.idx] = []);
+  if(state.mode === "practice"){
+    if(ok){
+      state.answers[state.idx] = {given: String(given), correct: shownCorrect, ok: tr.length === 0, wrongs: tr.slice(), tries: tr.length + 1};
+      sfx.ok();
+    } else {
+      tr.push(String(given));
+      sfx.no();
+      if(tr.length >= MAX_TRIES){      // stuck: show the answer and move on
+        state.answers[state.idx] = {given: String(given), correct: shownCorrect, ok: false, wrongs: tr.slice(), tries: tr.length, revealed: true};
+      }
+    }
+  } else {
+    state.answers[state.idx] = {given: String(given), correct: shownCorrect, ok, wrongs: ok ? [] : [String(given)], tries: 1};
+    if(ok) sfx.ok(); else sfx.no();
+  }
+  saveState();
+  renderQuestion();
+}
+
+function showFeedback(q, ok){
+  const fb = document.getElementById("q-fb");
+  const head = document.getElementById("fb-head");
+  const exp = document.getElementById("fb-exp");
+  const nextWrap = document.getElementById("btn-next-q").parentElement;
+  const a = state.answers[state.idx];
+  fb.classList.remove("hidden");
+  fb.classList.remove("ok","no");
+  const ansLabel = q.type === "bld" ? q.target : (q.type === "mch" ? q.pairs.map(p=>`${p[0]}=${p[1]}`).join(", ") : q.ans);
+  if(!a){
+    // practice mode, wrong, still trying: no answer, no clue
+    fb.classList.add("no");
+    head.innerHTML = `<span class="badge-shape shape-diamond"><span>✗</span></span><span>Not yet. Try again! / Coba lagi!</span>`;
+    exp.innerHTML = "";
+    nextWrap.classList.add("hidden");
+    return;
+  }
+  nextWrap.classList.remove("hidden");
+  fb.classList.add(a.revealed || !a.ok && state.mode === "test" ? "no" : "ok");
+  if(state.mode === "test"){
+    if(a.ok) head.innerHTML = `<span class="badge-shape shape-circle">✓</span><span>✓ Correct! / Benar!</span>`;
+    else head.innerHTML = `<span class="badge-shape shape-diamond"><span>✗</span></span><span>✗ Not right / Belum tepat</span>`;
+    exp.innerHTML = "";
+  } else if(a.revealed){
+    head.innerHTML = `<span class="badge-shape shape-diamond"><span>✗</span></span><span>Good try, Abe! / Bagus sudah mencoba!</span>`;
+    exp.innerHTML = `Answer: ${ansLabel} • ${q.exp}<span class="id-sub">${q.expId}</span>`;
+  } else {
+    head.innerHTML = `<span class="badge-shape shape-circle">✓</span><span>✓ ${a.tries>1 ? "You got it! / Berhasil!" : "Correct! / Benar!"}</span>`;
+    exp.innerHTML = `${ansLabel} • ${q.exp}<span class="id-sub">${q.expId}</span>`;
+  }
+}
+
+function nextStep(){
+  const completedIdx = state.idx;
+  state.idx++;
+  saveState();
+
+  stopSpeak();
+  if((completedIdx + 1) % 5 === 0){
+    const L = Math.floor(completedIdx / 5);
+    let right = 0;
+    for(let i=L*5; i<L*5+5; i++) if(state.answers[i]?.ok) right++;
+    state.coins += 1;
+    saveState();
+    document.getElementById("les-title").innerHTML = `Lesson ${L+1}: ${LESSONS[L].en} done!<span class="id-sub">Pelajaran ${L+1}: ${LESSONS[L].id} selesai!</span>`;
+    document.getElementById("les-stars").textContent = right===5 ? "⭐⭐⭐" : (right>=3 ? "⭐⭐" : "⭐");
+    document.getElementById("les-coin-msg").innerHTML = `${right}/5 • +1 🪙 (Total: ${state.coins})<span class="id-sub">${right}/5 • +1 Koin (Total: ${state.coins})</span>`;
+    document.getElementById("les-cheer").innerHTML = `${CHEERS[L][0]}<span class="id-sub">${CHEERS[L][1]}</span>`;
+    document.getElementById("btn-les-next").innerHTML = state.idx >= TOTAL_Q ? "Report 🏆<span class='btn-sub'>Laporan</span>" : "Next ➡️<span class='btn-sub'>Berikutnya</span>";
+    showScreen("scr-lesson");
+    updateHud();
+    return;
+  }
+  renderQuestion();
+}
+
+function getTopicStats(){
+  const map = {};
+  TOPIC_QUOTAS.forEach(([en, id])=>map[en]={topic:en, topicId:id, right:0, total:0, pct:1});
+  state.qList.forEach((q,i)=>{
+    map[q.t].total++;
+    if(state.answers[i]?.ok) map[q.t].right++;
+  });
+  const arr = TOPIC_QUOTAS.map(([en])=>{
+    const o = map[en];
+    o.pct = o.right / o.total;
+    return o;
+  });
+  const elig = arr.filter(x=>x.total>=2 && x.pct<1);
+  if(elig.length){
+    const minPct = Math.min(...elig.map(x=>x.pct));
+    elig.forEach(x=>{ if(x.pct === minPct) x.weak = true; });
+  }
+  return arr;
+}
+
+function reportBits(){
+  const totalRight = Object.values(state.answers).filter(a=>a.ok).length;
+  const answered = Object.keys(state.answers).length;
+  const pct = Math.round((totalRight/TOTAL_Q)*100);
+  const mins = Math.floor(state.elapsedSec/60);
+  const secs = state.elapsedSec%60;
+  return {totalRight, answered, unanswered: TOTAL_Q-answered, pct, mins, secs};
+}
+
+function buildReportText(){
+  const r = reportBits();
+  let lines = [
+    `Abe's Me Book - Year 1 Self-Awareness Report`,
+    `Score: ${r.totalRight} out of ${TOTAL_Q} (${r.pct}%)`,
+    `Mode: ${state.mode === "test" ? "Test (one try)" : "Practice (score = right on the first try)"}`,
+    `Time used: ${r.mins}m ${r.secs}s`
+  ];
+  if(r.unanswered) lines.push(`Not answered: ${r.unanswered}`);
+  lines.push(``, `Score by Topic:`);
+  getTopicStats().forEach(ts=>{
+    lines.push(`- ${ts.topic} (${ts.topicId}): ${ts.right}/${ts.total}${ts.weak ? " [Practice next]" : ""}${ts.total<2 ? " (1 question only)" : ""}`);
+  });
+  const wrongs = [];
+  state.qList.forEach((q,i)=>{
+    const a = state.answers[i];
+    if(a && !a.ok) wrongs.push(`Q${i+1} (${q.t}): ${q.q} | Abe: ${(a.wrongs&&a.wrongs.length?a.wrongs:[a.given]).join(", ")}${a.revealed?" (needed the answer)":""} | Correct: ${a.correct}`);
+  });
+  if(wrongs.length){
+    lines.push(``, `Questions to Review:`);
+    wrongs.forEach(w=>lines.push(w));
+  }
+  return lines.join("\n");
+}
+
+function finishGame(){
+  if(timerId) clearInterval(timerId);
+  stopSpeak();
+  const alreadySaved = state.finished;
+  state.finished = true;
+  saveState();
+
+  const r = reportBits();
+  const topicStats = getTopicStats();
+
+  if(!alreadySaved){
+    try{
+      const hist = JSON.parse(lsGet(HIST_KEY) || "[]");
+      hist.unshift({
+        date: new Date().toLocaleDateString(),
+        score: `${r.totalRight}/${TOTAL_Q} (${r.pct}%)`,
+        time: `${r.mins}m ${r.secs}s`,
+        mode: state.mode,
+        topics: topicStats.map(t=>`${t.topic}: ${t.right}/${t.total}`).join(", ")
+      });
+      lsSet(HIST_KEY, JSON.stringify(hist.slice(0,20)));
+    }catch(e){}
+  }
+
+  document.getElementById("rep-score").textContent = `${r.totalRight} out of ${TOTAL_Q} (${r.pct}%)`;
+  document.getElementById("rep-meta").innerHTML = `${state.mode === "test" ? "Test" : "Practice (first try)"} • Time used: ${r.mins}m ${r.secs}s${r.unanswered ? " • Not answered: "+r.unanswered : ""}<span class="id-sub">Waktu: ${r.mins}m ${r.secs}d</span>`;
+
+  const tbody = document.getElementById("rep-topics");
+  tbody.innerHTML = "";
+  topicStats.forEach(ts=>{
+    const tr = document.createElement("tr");
+    if(ts.weak) tr.className = "weak";
+    tr.innerHTML = `<td>${ts.topic}<span class="id-sub" style="font-size:15px">${ts.topicId}</span></td><td>${ts.right} / ${ts.total}${ts.weak ? " ⭐ practice" : ""}${ts.total<2 ? " <small>(1 Q)</small>" : ""}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const wWrap = document.getElementById("rep-wrong-wrap");
+  const wList = document.getElementById("rep-wrongs");
+  wList.innerHTML = "";
+  let wrongCount = 0;
+  state.qList.forEach((q,i)=>{
+    const a = state.answers[i];
+    if(a && !a.ok){
+      wrongCount++;
+      const div = document.createElement("div");
+      div.style.cssText = "border:2px solid var(--ink);border-radius:14px;padding:10px;margin:8px 0;background:#FFF5F5;font-size:20px";
+      div.innerHTML = `<strong>Q${i+1} (${q.t}):</strong> ${q.q} <span style="color:#475569">(${q.qId})</span><br>
+        <span style="color:var(--no)">✗ Abe: ${(a.wrongs&&a.wrongs.length?a.wrongs:[a.given]).join(", ")}</span> • <span style="color:var(--ok)">✓ ${a.correct}</span>`;
+      wList.appendChild(div);
+    }
+  });
+  wWrap.classList.toggle("hidden", wrongCount === 0);
+  showScreen("scr-report");
+}
+
+function goHome(){
+  paused = true;
+  saveState();
+  checkResumeBtn();
+  showScreen("scr-start");
+}
+
+function startFreshGame(mode){
+  unlockAudio();
+  sessionQs = buildSessionQuestions();
+  state = {idx:0,coins:0,mode:mode||"practice",tries:{},elapsedSec:0,capShown:false,timerStarted:false,answers:{},finished:false,qList:sessionQs};
+  paused = false;
+  saveState();
+  startTimer();
+  renderMap();
+}
+
+document.getElementById("btn-start-practice").onclick = ()=> startFreshGame("practice");
+document.getElementById("btn-start-test").onclick = ()=> startFreshGame("test");
+document.getElementById("btn-play-again").onclick = ()=>{ lsDel(STORE_KEY); checkResumeBtn(); showScreen("scr-start"); };
+document.getElementById("btn-resume").onclick = ()=>{
+  unlockAudio();
+  const saved = loadState();
+  if(saved){ state = saved; sessionQs = saved.qList; if(!state.tries) state.tries = {}; if(!state.mode) state.mode = "practice"; }
+  paused = false;
+  startTimer();
+  renderMap();
+};
+document.getElementById("btn-home").onclick = goHome;
+document.getElementById("btn-go-q").onclick = ()=> renderQuestion();
+document.getElementById("btn-map").onclick = ()=> renderMap();
+document.getElementById("btn-toggle-sb").onclick = ()=> document.getElementById("map-sb-panel").classList.toggle("hidden");
+document.getElementById("btn-speak").onclick = speak;
+document.getElementById("btn-cap-ok").onclick = ()=> document.getElementById("mod-cap").classList.add("hidden");
+document.getElementById("btn-next-q").onclick = nextStep;
+document.getElementById("btn-les-next").onclick = ()=>{
+  if(state.idx >= TOTAL_Q){ finishGame(); return; }
+  renderQuestion();
+};
+document.getElementById("btn-les-map").onclick = ()=>{ if(state.idx >= TOTAL_Q) finishGame(); else renderMap(); };
+document.getElementById("btn-mute").onclick = ()=>{
+  muted = !muted;
+  if(muted) stopSpeak();
+  lsSet(MUTE_KEY, muted ? "1" : "0");
+  if(!muted) unlockAudio();
+  updateHud();
+};
+document.getElementById("btn-pause").onclick = ()=>{ paused = true; stopSpeak(); saveState(); document.getElementById("mod-pause").classList.remove("hidden"); };
+document.getElementById("btn-unpause").onclick = ()=>{ paused = false; document.getElementById("mod-pause").classList.add("hidden"); };
+document.getElementById("btn-pause-home").onclick = ()=>{
+  document.getElementById("mod-pause").classList.add("hidden");
+  goHome();
+};
+document.getElementById("btn-share").onclick = async ()=>{
+  const txt = buildReportText();
+  if(navigator.share){ try{ await navigator.share({title:"Abe's Self-Awareness Report", text:txt}); return; }catch(e){} }
+  navigator.clipboard?.writeText(txt);
+  document.getElementById("copy-msg").textContent = "✓ Copied / Tersalin!";
+};
+document.getElementById("btn-copy").onclick = ()=>{
+  navigator.clipboard?.writeText(buildReportText());
+  document.getElementById("copy-msg").textContent = "✓ Copied / Tersalin!";
+};
+
+let pinBuf = "";
+function renderPinPad(){
+  const pad = document.getElementById("pin-pad");
+  pad.innerHTML = "";
+  ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k=>{
+    const b = document.createElement("button");
+    b.textContent = k;
+    b.onclick = ()=>{
+      if(k==="⌫") pinBuf = pinBuf.slice(0,-1);
+      else if(k==="✓") checkPin();
+      else if(pinBuf.length < 4){ pinBuf += k; if(pinBuf.length===4) checkPin(); }
+      document.getElementById("pin-dots").textContent = pinBuf.padEnd(4,"_").split("").join(" ");
+    };
+    pad.appendChild(b);
+  });
+}
+function checkPin(){
+  if(pinBuf === ["7","4","4","7"].join("")){
+    document.getElementById("pin-view").classList.add("hidden");
+    document.getElementById("parent-data").classList.remove("hidden");
+    const list = document.getElementById("history-list");
+    const hist = JSON.parse(lsGet(HIST_KEY) || "[]");
+    list.innerHTML = hist.length ? hist.map(h=>`<div style="border:2px solid var(--ink);border-radius:12px;padding:8px;margin:6px 0;font-size:19px">
+      <strong>${h.date}</strong> — ${h.score} (${h.time}${h.mode ? ", "+h.mode : ""})<br><small>${h.topics}</small></div>`).join("") : "<p>No finished attempts yet.</p>";
+  } else {
+    pinBuf = "";
+    document.getElementById("pin-dots").textContent = "_ _ _ _";
+  }
+}
+document.getElementById("btn-parent-open").onclick = ()=>{
+  pinBuf=""; document.getElementById("pin-dots").textContent = "_ _ _ _";
+  document.getElementById("pin-view").classList.remove("hidden");
+  document.getElementById("parent-data").classList.add("hidden");
+  renderPinPad(); document.getElementById("mod-parent").classList.remove("hidden");
+};
+document.getElementById("btn-pin-close").onclick = ()=> document.getElementById("mod-parent").classList.add("hidden");
+document.getElementById("btn-parent-done").onclick = ()=> document.getElementById("mod-parent").classList.add("hidden");
+document.getElementById("btn-reset-all").onclick = ()=>{
+  lsDel(STORE_KEY); lsDel(HIST_KEY); lsDel(SEEN_KEY);
+  checkResumeBtn();
+  document.getElementById("history-list").innerHTML = "<p>Cleared / Dihapus.</p>";
+};
+
+// touch-action:manipulation (CSS) already stops double-tap zoom; block pinch only
+["gesturestart","gesturechange","gestureend","dblclick"].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault()));
+
+function checkResumeBtn(){ document.getElementById("btn-resume").classList.toggle("hidden", !loadState()); }
+checkResumeBtn();
+</script>
+</body>
+</html>
