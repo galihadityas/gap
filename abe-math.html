@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abe's Store">
+<title>Abe's Little Store - Year 1 Math</title>
+<style>
+:root{
+  --bg:#F0F7FF;--card:#FFFFFF;--blue:#0057B8;--blue-d:#003D82;--blue-l:#D9EBFF;
+  --org:#FF6B00;--org-d:#CC5500;--org-l:#FFE6D1;--ink:#132030;
+  --ok:#0E7C3A;--ok-bg:#DCFCE7;--no:#B91C1C;--no-bg:#FEE2E2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);overscroll-behavior:none;touch-action:manipulation}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{border:3px solid var(--ink);border-radius:18px;font-size:24px;font-weight:800;min-height:64px;min-width:64px;padding:10px 18px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-org{background:var(--org);color:#fff}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-soft{background:var(--blue-l)}
+.hidden{display:none!important}
+.id-sub{display:block;font-size:18px;font-weight:600;color:#475569;margin-top:2px;line-height:1.25}
+.btn-sub{display:block;font-size:15px;font-weight:700;opacity:.9;margin-top:2px;line-height:1.15}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#fff;border-bottom:3px solid var(--ink);flex-shrink:0;flex-wrap:wrap}
+.hud-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:3px solid var(--ink);border-radius:999px;font-size:21px;font-weight:800;background:var(--blue-l)}
+.pill.org{background:var(--org-l)}
+.icon-btn{padding:6px 12px;font-size:20px;border-radius:14px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center}
+.screen{width:100%;max-width:940px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.card{width:100%;background:var(--card);border:4px solid var(--ink);border-radius:24px;padding:18px;box-shadow:0 6px 0 var(--ink)}
+h1{font-size:36px;margin:4px 0;text-align:center;color:var(--blue)}
+h2{font-size:28px;margin:4px 0;text-align:center}
+p{font-size:24px;line-height:1.35;margin:6px 0}
+.cast-row{display:flex;align-items:flex-end;justify-content:center;gap:16px;flex-wrap:wrap}
+.char-box{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;font-size:21px;font-weight:800;text-align:center;max-width:260px;box-shadow:0 3px 0 var(--ink)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bob{animation:bob 1.8s ease-in-out infinite}
+/* Live Scoreboard Bar */
+.sb-strip{width:100%;background:#EFF6FF;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sb-metric{font-size:21px;font-weight:800}
+.sb-detail{width:100%;background:#F8FAFC;border:3px solid var(--ink);border-radius:16px;padding:12px;margin-top:8px}
+.sb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+@media(max-width:640px){.sb-grid{grid-template-columns:1fr}}
+.sb-item{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:700}
+/* Path map */
+.map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}
+@media(max-width:680px){.map-grid{grid-template-columns:repeat(2,1fr)}}
+.stone{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;border:4px solid var(--ink);border-radius:22px;background:#E2E8F0;min-height:112px;text-align:center}
+.stone.done{background:var(--ok-bg);border-color:var(--ok)}
+.stone.curr{background:var(--org-l);border-color:var(--org);box-shadow:0 5px 0 var(--ink)}
+.stone-num{font-size:24px;font-weight:900}
+.stone-lbl{font-size:17px;font-weight:700;margin-top:2px}
+.stone-stars{font-size:22px;margin-top:4px;letter-spacing:2px}
+/* Question area */
+.q-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap}
+.q-tag{font-size:20px;font-weight:800;background:var(--org-l);border:2px solid var(--ink);padding:4px 12px;border-radius:12px}
+.q-prompt{font-size:28px;font-weight:800;margin:10px 0;line-height:1.25}
+.visual-stage{width:100%;min-height:136px;background:#F8FAFC;border:3px solid #94A3B8;border-radius:18px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.vis-group{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#fff;border:3px solid var(--blue);border-radius:16px;align-items:center;justify-content:center}
+.vis-op{font-size:38px;font-weight:900;color:var(--org);padding:0 4px}
+.vis-chip{font-size:30px;font-weight:900;padding:8px 14px;background:#fff;border:3px solid var(--ink);border-radius:14px;min-width:64px;text-align:center}
+.opts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;margin-top:10px}
+@media(max-width:560px){.opts-grid{grid-template-columns:1fr}}
+.opt-btn{font-size:26px;padding:14px;background:#fff;text-align:center}
+.opt-btn.picked{background:var(--blue);color:#fff}
+.opt-btn.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt-btn.wrong{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+/* Blocks builder */
+.blocks-tray{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:center;min-height:112px;width:100%;padding:10px;background:#EFF6FF;border:3px solid var(--blue);border-radius:16px}
+.ten-rod{width:24px;height:96px;background:var(--org);border:3px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:repeat(10,1fr)}
+.ten-rod span{border-bottom:1px solid rgba(0,0,0,.35)}
+.one-cube{width:26px;height:26px;background:var(--blue);border:3px solid var(--ink);border-radius:6px}
+/* Match columns */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.match-col{display:flex;flex-direction:column;gap:10px}
+.match-btn.paired{background:var(--ok-bg);border-color:var(--ok);opacity:.85}
+/* Number line */
+.nl-scroll{width:100%;overflow-x:auto;padding:12px 4px}
+.nl-row{display:flex;gap:6px;justify-content:center;min-width:640px}
+.nl-tick{min-width:54px;min-height:64px;padding:6px 4px;font-size:22px;border-radius:14px}
+.nl-tick.start-pt{background:var(--blue-l);border-color:var(--blue)}
+/* Feedback banner */
+.fb-box{width:100%;border:4px solid var(--ink);border-radius:20px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.fb-box.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb-box.no{background:var(--no-bg);border-color:var(--no)}
+.fb-head{font-size:28px;font-weight:900;display:flex;align-items:center;gap:10px}
+.badge-shape{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:26px;color:#fff;font-weight:900}
+.shape-circle{background:var(--ok);border-radius:50%}
+.shape-diamond{background:var(--no);border-radius:8px;transform:rotate(45deg)}
+.shape-diamond span{transform:rotate(-45deg);display:block}
+/* Report table */
+table{width:100%;border-collapse:collapse;font-size:21px;margin:8px 0}
+th,td{border:2px solid var(--ink);padding:8px 10px;text-align:left}
+th{background:var(--blue-l)}
+tr.weak{background:var(--org-l);font-weight:800}
+.modal-bg{position:fixed;inset:0;background:rgba(19,32,48,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-card{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;text-align:center}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:12px auto}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="char-bolo" viewBox="0 0 120 120">
+      <circle cx="60" cy="66" r="44" fill="#14B8A6" stroke="#132030" stroke-width="5"/>
+      <polygon points="44,24 52,10 60,22" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <polygon points="62,22 72,10 78,25" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <circle cx="45" cy="52" r="10" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="75" cy="52" r="10" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="47" cy="52" r="5" fill="#132030"/>
+      <circle cx="77" cy="52" r="5" fill="#132030"/>
+      <path d="M46 70 Q60 82 74 70" fill="none" stroke="#132030" stroke-width="4" stroke-linecap="round"/>
+      <rect x="34" y="78" width="52" height="30" rx="10" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <line x1="34" y1="86" x2="20" y2="78" stroke="#132030" stroke-width="4"/>
+      <line x1="86" y1="86" x2="100" y2="78" stroke="#132030" stroke-width="4"/>
+    </symbol>
+    <symbol id="char-zuzu" viewBox="0 0 120 120">
+      <rect x="42" y="10" width="12" height="28" rx="6" fill="#FF8C24" stroke="#132030" stroke-width="4"/>
+      <rect x="66" y="10" width="12" height="28" rx="6" fill="#FF8C24" stroke="#132030" stroke-width="4"/>
+      <rect x="34" y="28" width="52" height="82" rx="26" fill="#FF8C24" stroke="#132030" stroke-width="5"/>
+      <circle cx="48" cy="54" r="9" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="72" cy="54" r="9" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="48" cy="54" r="4" fill="#132030"/>
+      <circle cx="72" cy="54" r="4" fill="#132030"/>
+      <ellipse cx="60" cy="72" rx="14" ry="10" fill="#FFE6D1" stroke="#132030" stroke-width="3"/>
+      <path d="M53 72 Q60 79 67 72" fill="none" stroke="#132030" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="char-pocket" viewBox="0 0 120 120">
+      <line x1="60" y1="10" x2="60" y2="26" stroke="#132030" stroke-width="5"/>
+      <circle cx="60" cy="10" r="7" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <rect x="24" y="26" width="72" height="74" rx="16" fill="#3B82F6" stroke="#132030" stroke-width="5"/>
+      <circle cx="60" cy="56" r="18" fill="#fff" stroke="#132030" stroke-width="4"/>
+      <circle cx="60" cy="56" r="8" fill="#132030"/>
+      <rect x="42" y="82" width="36" height="8" rx="4" fill="#132030"/>
+    </symbol>
+    <symbol id="item-apple" viewBox="0 0 60 60">
+      <circle cx="30" cy="34" r="20" fill="#EF4444" stroke="#132030" stroke-width="4"/>
+      <path d="M30 14 Q36 4 44 10 Q38 18 30 14" fill="#22C55E" stroke="#132030" stroke-width="3"/>
+    </symbol>
+    <symbol id="item-orange" viewBox="0 0 60 60">
+      <circle cx="30" cy="32" r="20" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <circle cx="30" cy="12" r="4" fill="#16A34A" stroke="#132030" stroke-width="2"/>
+    </symbol>
+    <symbol id="item-box" viewBox="0 0 60 60">
+      <rect x="10" y="14" width="40" height="36" rx="6" fill="#FACC15" stroke="#132030" stroke-width="4"/>
+      <line x1="10" y1="26" x2="50" y2="26" stroke="#132030" stroke-width="4"/>
+    </symbol>
+    <symbol id="item-can" viewBox="0 0 60 60">
+      <rect x="16" y="10" width="28" height="42" rx="6" fill="#38BDF8" stroke="#132030" stroke-width="4"/>
+      <rect x="16" y="22" width="28" height="16" fill="#FF6B00" stroke="#132030" stroke-width="3"/>
+    </symbol>
+    <symbol id="item-star" viewBox="0 0 60 60">
+      <polygon points="30,6 37,22 54,24 41,35 45,52 30,43 15,52 19,35 6,24 23,22" fill="#FACC15" stroke="#132030" stroke-width="4"/>
+    </symbol>
+    <symbol id="vis-right-angle" viewBox="0 0 120 100">
+      <polyline points="24,18 24,80 96,80" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="24,62 42,62 42,80" fill="none" stroke="#FF6B00" stroke-width="5"/>
+    </symbol>
+    <symbol id="vis-acute" viewBox="0 0 120 100">
+      <polyline points="16,80 104,80" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <polyline points="16,80 96,38" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <path d="M44 80 A28 28 0 0 0 40 66" fill="none" stroke="#FF6B00" stroke-width="5"/>
+    </symbol>
+    <symbol id="vis-obtuse" viewBox="0 0 120 100">
+      <polyline points="40,80 108,80" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <polyline points="40,80 8,36" fill="none" stroke="#0057B8" stroke-width="7" stroke-linecap="round"/>
+      <path d="M62 80 A22 22 0 0 0 31 64" fill="none" stroke="#FF6B00" stroke-width="5"/>
+    </symbol>
+    <symbol id="vis-ruler-short" viewBox="0 0 140 60">
+      <rect x="10" y="14" width="76" height="32" rx="6" fill="#FF6B00" stroke="#132030" stroke-width="4"/>
+      <line x1="28" y1="14" x2="28" y2="26" stroke="#132030" stroke-width="3"/>
+      <line x1="48" y1="14" x2="48" y2="26" stroke="#132030" stroke-width="3"/>
+      <line x1="68" y1="14" x2="68" y2="26" stroke="#132030" stroke-width="3"/>
+    </symbol>
+    <symbol id="vis-ruler-long" viewBox="0 0 140 60">
+      <rect x="10" y="14" width="120" height="32" rx="6" fill="#0057B8" stroke="#132030" stroke-width="4"/>
+      <line x1="30" y1="14" x2="30" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="50" y1="14" x2="50" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="70" y1="14" x2="70" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="90" y1="14" x2="90" y2="26" stroke="#fff" stroke-width="3"/>
+      <line x1="110" y1="14" x2="110" y2="26" stroke="#fff" stroke-width="3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header id="hud" class="hidden">
+  <div class="hud-group">
+    <button class="icon-btn btn-soft" id="btn-home" aria-label="Home">🏠 Home<span class="btn-sub">Awal</span></button>
+    <button class="icon-btn btn-soft" id="btn-map" aria-label="Store Map">🗺️ Map<span class="btn-sub">Peta</span></button>
+    <span class="pill" id="hud-prog">Q 1/25</span>
+  </div>
+  <div class="hud-group">
+    <span class="pill org" id="hud-coins">🪙 0</span>
+    <span class="pill" id="hud-mode">✏️ Practice</span>
+    <button class="icon-btn" id="btn-mute" aria-label="Mute Sound">🔊</button>
+    <button class="icon-btn" id="btn-pause" aria-label="Pause Game">⏸️</button>
+  </div>
+</header>
+
+<main>
+  <section id="scr-start" class="screen">
+    <div class="card" style="text-align:center">
+      <h1>🏪 Abe's Little Store</h1>
+      <span class="id-sub" style="font-size:20px;font-weight:700">Toko Kecil Abe • Matematika Kelas 1</span>
+      <p style="font-weight:800;color:var(--org-d)">25 Questions • 5 Mini Lessons<span class="id-sub">25 Soal • 5 Pelajaran Mini</span></p>
+      <p style="font-size:21px;font-weight:700">Practice: try again if it is not right.<span class="id-sub">Latihan: coba lagi kalau belum tepat.</span>Test: one answer, then next question.<span class="id-sub">Ujian: satu jawaban, lalu soal berikutnya.</span></p>
+      <div class="cast-row" style="margin:14px 0">
+        <div class="char-box">
+          <div class="bubble">Welcome to our store!<span class="id-sub">Selamat datang di toko!</span></div>
+          <svg width="96" height="96" class="bob"><use href="#char-bolo"/></svg>
+          <strong>Bolo</strong>
+        </div>
+        <div class="char-box">
+          <div class="bubble">Take your time!<span class="id-sub">Pelan-pelan saja!</span></div>
+          <svg width="96" height="96" class="bob"><use href="#char-zuzu"/></svg>
+          <strong>Zuzu</strong>
+        </div>
+        <div class="char-box">
+          <div class="bubble">Count the coins!<span class="id-sub">Hitung koinnya!</span></div>
+          <svg width="96" height="96" class="bob"><use href="#char-pocket"/></svg>
+          <strong>Pocket</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+        <button class="btn-org" id="btn-start-practice" style="font-size:28px;padding:16px 28px">✏️ Practice<span class="btn-sub">Latihan: boleh coba lagi</span></button>
+        <button class="btn-blue" id="btn-start-test" style="font-size:28px;padding:16px 28px">📝 Test<span class="btn-sub">Ujian: satu kali jawab</span></button>
+        <button class="btn-ok hidden" id="btn-resume" style="font-size:28px;padding:16px 28px">🔄 Resume Store<span class="btn-sub">Lanjutkan</span></button>
+      </div>
+      <div style="margin-top:16px">
+        <button class="icon-btn" id="btn-parent-open" style="font-size:20px;min-height:52px">🔒 Parent<span class="btn-sub">Orang Tua</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-map" class="screen hidden">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0">🗺️ Abe's Store Path<span class="id-sub">Jalur Toko Abe (5 Pelajaran Mini)</span></h2>
+        <button class="btn-org" id="btn-go-q">Play Next ➡️<span class="btn-sub">Mainkan</span></button>
+      </div>
+      <div class="sb-strip" style="margin-top:10px">
+        <span class="sb-metric" id="map-sb-score">🏆 Score: 0/25</span>
+        <button class="icon-btn btn-soft" id="btn-toggle-sb">📊 Scoreboard<span class="btn-sub">Papan Skor</span></button>
+      </div>
+      <div id="map-sb-panel" class="sb-detail hidden">
+        <div style="font-size:20px;font-weight:800">Topic Progress / Kemajuan Topik:</div>
+        <div class="sb-grid" id="map-sb-topics"></div>
+      </div>
+      <div class="map-grid" id="map-grid" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="scr-q" class="screen hidden">
+    <div class="card">
+      <div class="q-top">
+        <span class="q-tag" id="q-unit">Unit 1 • Whole Numbers</span>
+        <button class="icon-btn btn-soft" id="btn-speak" aria-label="Listen" style="min-height:52px">🔊 Listen<span class="btn-sub">Dengar</span></button>
+        <span class="pill" style="font-size:19px;padding:4px 12px" id="q-live-score">✓ 0 • ✗ 0</span>
+      </div>
+      <div class="q-prompt" id="q-text"></div>
+      <div id="q-body"></div>
+      <div id="q-fb" class="fb-box hidden">
+        <div class="fb-head" id="fb-head"></div>
+        <div id="fb-exp" style="font-size:23px;font-weight:700"></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn-blue" id="btn-next-q">Next ➡️<span class="btn-sub">Lanjut</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-lesson" class="screen hidden">
+    <div class="card" style="text-align:center">
+      <h2 id="les-title">Lesson 1 Complete!</h2>
+      <div style="font-size:52px;margin:8px 0" id="les-stars">⭐⭐⭐</div>
+      <p style="font-size:25px;font-weight:800" id="les-coin-msg">+1 Coin earned!</p>
+      <div class="cast-row" style="margin:10px 0">
+        <div class="char-box">
+          <div class="bubble" id="les-cheer">Super store helper, Abe!</div>
+          <svg width="104" height="104" class="bob"><use href="#char-bolo"/></svg>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <button class="btn-org" id="btn-les-next">Next ➡️<span class="btn-sub">Berikutnya</span></button>
+        <button class="btn-soft" id="btn-les-map">View Map 🗺️<span class="btn-sub">Lihat Peta</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-report" class="screen hidden">
+    <div class="card">
+      <h1>🏆 Abe's Store Sales Report<span class="id-sub">Laporan Skor Toko Abe</span></h1>
+      <div style="text-align:center;margin:10px 0">
+        <div style="font-size:44px;font-weight:900;color:var(--blue)" id="rep-score">0 / 25 (0%)</div>
+        <p style="font-weight:700" id="rep-meta">Time used: 0m 0s</p>
+      </div>
+      <h2>📊 Score by Topic<span class="id-sub">Skor per Topik</span></h2>
+      <table>
+        <thead><tr><th>Topic / Topik</th><th>Score / Skor</th></tr></thead>
+        <tbody id="rep-topics"></tbody>
+      </table>
+      <div id="rep-wrong-wrap">
+        <h2>📝 Questions to Review<span class="id-sub">Soal untuk Diulang</span></h2>
+        <div id="rep-wrongs"></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+        <button class="btn-org" id="btn-share">📤 Send to Dad<span class="btn-sub">Kirim ke Ayah</span></button>
+        <button class="btn-blue" id="btn-copy">📋 Copy Report<span class="btn-sub">Salin Laporan</span></button>
+        <button class="btn-soft" id="btn-play-again">🔄 New Game<span class="btn-sub">Main Lagi</span></button>
+      </div>
+      <p id="copy-msg" style="text-align:center;font-weight:800;color:var(--ok)"></p>
+    </div>
+  </section>
+</main>
+
+<div id="mod-cap" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>⏰ 30 minutes!<span class="id-sub">30 menit!</span></h2>
+    <div class="cast-row"><svg width="96" height="96" class="bob"><use href="#char-zuzu"/></svg></div>
+    <p>Finish this lesson, then take a rest.<span class="id-sub">Selesaikan pelajaran ini, lalu istirahat.</span></p>
+    <button class="btn-org" id="btn-cap-ok" style="margin-top:10px">OK 👍<span class="btn-sub">Oke</span></button>
+  </div>
+</div>
+
+<div id="mod-pause" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>⏸️ Paused<span class="id-sub">Dijeda</span></h2>
+    <p>Timer paused. Progress saved.<span class="id-sub">Waktu berhenti. Kemajuan tersimpan.</span></p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <button class="btn-org" id="btn-unpause">▶️ Resume<span class="btn-sub">Lanjutkan</span></button>
+      <button class="btn-soft" id="btn-pause-home">🏠 Home Screen<span class="btn-sub">Halaman Awal</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="mod-parent" class="modal-bg hidden">
+  <div class="modal-card">
+    <h2>🔒 Parent Area<span class="id-sub">Area Orang Tua</span></h2>
+    <div id="pin-view">
+      <p>Enter PIN:<span class="id-sub">Masukkan PIN:</span></p>
+      <div id="pin-dots" style="font-size:32px;letter-spacing:8px;font-weight:900;margin:8px 0">_ _ _ _</div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <button class="btn-soft" id="btn-pin-close" style="margin-top:10px">Close<span class="btn-sub">Tutup</span></button>
+    </div>
+    <div id="parent-data" class="hidden" style="text-align:left">
+      <p><strong>Past Attempts / Riwayat Main:</strong></p>
+      <div id="history-list"></div>
+      <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px">
+        <button class="btn-org" id="btn-reset-all">🗑️ Reset Data<span class="btn-sub">Hapus Data</span></button>
+        <button class="btn-blue" id="btn-parent-done">Done<span class="btn-sub">Selesai</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const _mem = {};
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return _mem[k] ?? null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ _mem[k]=String(v); } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){ delete _mem[k]; } }
+const BANK = [
+  // Whole Numbers (8 pool -> 5 picked)
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"cnt",
+   q:"Count the apples.",qId:"Hitung apelnya.",
+   vis:{icon:"apple",n:7},opts:["6","7","8","9"],ans:"7",
+   exp:"7 apples.",expId:"Ada 7 apel."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"cnt",
+   q:"Count the cans.",qId:"Hitung kalengnya.",
+   vis:{icon:"can",n:9},opts:["7","8","9","10"],ans:"9",
+   exp:"9 cans.",expId:"Ada 9 kaleng."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"vis_cmp",
+   q:"Which group has MORE?",qId:"Kelompok mana yang LEBIH BANYAK?",
+   groups:[{icon:"box",n:6},{icon:"box",n:9}],opts:["6","9"],ans:"9",
+   exp:"9 > 6.",expId:"9 lebih banyak dari 6."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"vis_seq",
+   q:"Next number?",qId:"Angka berikutnya?",
+   chips:["18","19","?"],opts:["17","20","21","29"],ans:"20",
+   exp:"18, 19, 20.",expId:"Urutannya 18, 19, 20."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"vis_seq",
+   q:"Before 40?",qId:"Sebelum 40?",
+   chips:["?","40","41"],opts:["30","39","42","50"],ans:"39",
+   exp:"39, 40, 41.",expId:"Urutannya 39, 40, 41."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"tf",
+   q:"58 < 62 ?",qId:"58 lebih kecil dari 62?",
+   chips:["58","<","62"],ans:"True",
+   exp:"58 < 62.",expId:"Benar, 58 lebih kecil dari 62."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"vis_seq",
+   q:"1 less than 50?",qId:"1 kurang dari 50?",
+   chips:["50","→","?"],opts:["40","49","51","60"],ans:"49",
+   exp:"50 - 1 = 49.",expId:"50 - 1 = 49."},
+  {u:"Unit 1",t:"Whole Numbers",tId:"Bilangan Cacah",type:"tf",
+   q:"77 < 71 ?",qId:"77 lebih kecil dari 71?",
+   chips:["77","<","71"],ans:"False",
+   exp:"77 > 71.",expId:"Salah, 77 lebih besar dari 71."},
+
+  // Skip Counting (8 pool -> 5 picked)
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"nl",
+   q:"Skip by 2s (+2).",qId:"Loncat 2 (+2).",
+   chips:["2","4","6","?"],min:0,max:12,step:2,ans:8,
+   exp:"2, 4, 6, 8.",expId:"2, 4, 6, 8."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"nl",
+   q:"Skip by 2s (+2).",qId:"Loncat 2 (+2).",
+   chips:["8","10","12","?"],min:6,max:18,step:2,ans:14,
+   exp:"8, 10, 12, 14.",expId:"8, 10, 12, 14."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"pat",
+   q:"Skip by 5s (+5).",qId:"Loncat 5 (+5).",
+   seq:["5","10","15","?"],opts:["16","20","25","30"],ans:"20",
+   exp:"5, 10, 15, 20.",expId:"5, 10, 15, 20."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"pat",
+   q:"Skip by 5s (+5).",qId:"Loncat 5 (+5).",
+   seq:["30","35","40","?"],opts:["41","42","45","50"],ans:"45",
+   exp:"30, 35, 40, 45.",expId:"30, 35, 40, 45."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"nl",
+   q:"Skip by 10s (+10).",qId:"Loncat 10 (+10).",
+   chips:["10","20","30","40","?"],min:10,max:80,step:10,ans:50,
+   exp:"10, 20, 30, 40, 50.",expId:"10, 20, 30, 40, 50."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"pat",
+   q:"Skip by 2s (+2).",qId:"Loncat 2 (+2).",
+   seq:["10","12","14","?","18"],opts:["15","16","17","20"],ans:"16",
+   exp:"10, 12, 14, 16, 18.",expId:"10, 12, 14, 16, 18."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"tf",
+   q:"Count by 5s -> 35 ?",qId:"Loncat 5 -> ada 35?",
+   chips:["5","10","...","35"],ans:"True",
+   exp:"35 is in 5s.",expId:"Benar, 35 ada di loncat 5."},
+  {u:"Unit 1",t:"Skip Counting",tId:"Loncat Bilangan",type:"pat",
+   q:"Skip by 10s (+10).",qId:"Loncat 10 (+10).",
+   seq:["60","70","80","?","100"],opts:["85","90","95","99"],ans:"90",
+   exp:"60, 70, 80, 90, 100.",expId:"60, 70, 80, 90, 100."},
+
+  // Patterns (8 pool -> 5 picked)
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"pat",
+   q:"Complete the pattern.",qId:"Lengkapi polanya.",
+   seq:["🍎","🍊","🍎","🍊","?"],opts:["🍎","🍊","📦","🥫"],ans:"🍎",
+   exp:"Next is 🍎.",expId:"Berikutnya 🍎."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"pat",
+   q:"Complete the pattern.",qId:"Lengkapi polanya.",
+   seq:["⭐","⭐","📦","⭐","⭐","?"],opts:["⭐","📦","🍎","🍊"],ans:"📦",
+   exp:"Next is 📦.",expId:"Berikutnya 📦."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"pat",
+   q:"Complete the pattern.",qId:"Lengkapi polanya.",
+   seq:["🥫","🥫","🍊","🥫","🥫","?"],opts:["🥫","🍊","🍎","⭐"],ans:"🍊",
+   exp:"Next is 🍊.",expId:"Berikutnya 🍊."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"pat",
+   q:"Next number?",qId:"Angka berikutnya?",
+   seq:["10","20","30","40","?"],opts:["41","45","50","60"],ans:"50",
+   exp:"40 + 10 = 50.",expId:"40 + 10 = 50."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"pat",
+   q:"Next number?",qId:"Angka berikutnya?",
+   seq:["12","14","16","18","?"],opts:["19","20","22","24"],ans:"20",
+   exp:"18 + 2 = 20.",expId:"18 + 2 = 20."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"tf",
+   q:"Rule: +5 ?",qId:"Aturannya: +5 ?",
+   chips:["25","30","35","40"],ans:"True",
+   exp:"Rule is +5.",expId:"Benar, aturannya +5."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"pat",
+   q:"Next number?",qId:"Angka berikutnya?",
+   seq:["3","6","9","12","?"],opts:["13","14","15","18"],ans:"15",
+   exp:"12 + 3 = 15.",expId:"12 + 3 = 15."},
+  {u:"Unit 1",t:"Patterns",tId:"Pola",type:"tf",
+   q:"Rule: +2 ?",qId:"Aturannya: +2 ?",
+   chips:["2","5","8","11"],ans:"False",
+   exp:"Rule is +3.",expId:"Salah, aturannya +3."},
+
+  // Place Value (9 pool -> 6 picked)
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"bld",
+   q:"Build 23.",qId:"Susun 23.",target:23,
+   exp:"20 + 3 = 23.",expId:"20 + 3 = 23."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"bld",
+   q:"Build 41.",qId:"Susun 41.",target:41,
+   exp:"40 + 1 = 41.",expId:"40 + 1 = 41."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"bld",
+   q:"Build 36.",qId:"Susun 36.",target:36,
+   exp:"30 + 6 = 36.",expId:"30 + 6 = 36."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"vis_seq",
+   q:"65 = ? tens + ? ones",qId:"65 = ? puluhan + ? satuan",
+   chips:["65","=","? tens","? ones"],opts:["6 tens and 5 ones","5 tens and 6 ones","60 tens and 5 ones","6 tens and 50 ones"],ans:"6 tens and 5 ones",
+   exp:"6 tens and 5 ones.",expId:"6 puluhan dan 5 satuan."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"bld",
+   q:"Build 50.",qId:"Susun 50.",target:50,
+   exp:"50 = 5 tens.",expId:"50 = 5 puluhan."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"mch",
+   q:"Match tens & ones.",qId:"Cocokkan puluhan & satuan.",
+   pairs:[["3 tens 4 ones","34"],["7 tens 2 ones","72"],["1 ten 9 ones","19"]],
+   exp:"34, 72, 19.",expId:"34, 72, 19."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"vis_seq",
+   q:"Value of 8 in 84?",qId:"Nilai angka 8 pada 84?",
+   chips:["[8]","4","→","?"],opts:["8","18","80","84"],ans:"80",
+   exp:"8 tens = 80.",expId:"8 puluhan = 80."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"vis_seq",
+   q:"9 tens + 2 ones = ?",qId:"9 puluhan + 2 satuan = ?",
+   chips:["9 tens","2 ones","→","?"],opts:["29","90","92","11"],ans:"92",
+   exp:"92.",expId:"92."},
+  {u:"Unit 1",t:"Place Value",tId:"Nilai Tempat",type:"tf",
+   q:"47 = 7 tens + 4 ones ?",qId:"47 = 7 puluhan + 4 satuan ?",
+   chips:["47","=","7 tens + 4 ones"],ans:"False",
+   exp:"47 = 4 tens + 7 ones.",expId:"Salah, 47 = 4 puluhan + 7 satuan."},
+
+  // Subitize and Estimate (6 pool -> 4 picked)
+  {u:"Unit 1",t:"Subitize and Estimate",tId:"Kira & Kelompok",type:"cnt",
+   q:"How many stars?",qId:"Ada berapa bintang?",
+   vis:{icon:"star",n:8},opts:["6","8","10","12"],ans:"8",
+   exp:"8 stars.",expId:"8 bintang."},
+  {u:"Unit 1",t:"Subitize and Estimate",tId:"Kira & Kelompok",type:"cnt",
+   q:"How many boxes?",qId:"Ada berapa kotak?",
+   vis:{icon:"box",n:10},opts:["8","9","10","12"],ans:"10",
+   exp:"10 boxes.",expId:"10 kotak."},
+  {u:"Unit 1",t:"Subitize and Estimate",tId:"Kira & Kelompok",type:"cnt",
+   q:"How many apples?",qId:"Ada berapa apel?",
+   vis:{icon:"apple",n:6},opts:["5","6","7","8"],ans:"6",
+   exp:"6 apples.",expId:"6 apel."},
+  {u:"Unit 1",t:"Subitize and Estimate",tId:"Kira & Kelompok",type:"est",
+   q:"The small box has 10. About how many in the big box?",qId:"Kotak kecil berisi 10. Kira-kira berapa di kotak besar?",
+   est:{icon:"star",ref:10,n:20},opts:["5","20","50","100"],ans:"20",
+   exp:"The big box is about 2 small boxes: 10 + 10.",expId:"Kotak besar sekitar 2 kotak kecil: 10 + 10."},
+  {u:"Unit 1",t:"Subitize and Estimate",tId:"Kira & Kelompok",type:"est",
+   q:"The small box has 10. About how many in the big box?",qId:"Kotak kecil berisi 10. Kira-kira berapa di kotak besar?",
+   est:{icon:"apple",ref:10,n:30},opts:["3","30","60","100"],ans:"30",
+   exp:"The big box is about 3 small boxes: 10 + 10 + 10.",expId:"Kotak besar sekitar 3 kotak kecil: 10 + 10 + 10."},
+  {u:"Unit 1",t:"Subitize and Estimate",tId:"Kira & Kelompok",type:"vis_seq",
+   q:"3 packs of 10 crayons ≈ ?",qId:"3 pak isi 10 krayon ≈ ?",
+   chips:["10","10","10","→ ?"],opts:["3","13","30","90"],ans:"30",
+   exp:"30 crayons.",expId:"30 krayon."},
+
+  // Addition (10 pool -> 7 picked)
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"vis_add",
+   q:"4 + 5 = ?",qId:"4 + 5 = ?",
+   icon:"orange",a:4,b:5,opts:["8","9","10","11"],ans:"9",
+   exp:"4 + 5 = 9.",expId:"4 + 5 = 9."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"nl",
+   q:"7 + 5 = ?",qId:"7 + 5 = ?",
+   chips:["7","+5","→ ?"],min:0,max:15,step:1,ans:12,
+   exp:"7 + 5 = 12.",expId:"7 + 5 = 12."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"nl",
+   q:"6 + 6 = ?",qId:"6 + 6 = ?",
+   chips:["6","+6","→ ?"],min:0,max:15,step:1,ans:12,
+   exp:"6 + 6 = 12.",expId:"6 + 6 = 12."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"vis_seq",
+   q:"8 + 6 = ?",qId:"8 + 6 = ?",
+   chips:["8","+","6","=?"],opts:["12","13","14","15"],ans:"14",
+   exp:"8 + 6 = 14.",expId:"8 + 6 = 14."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"vis_seq",
+   q:"12 + 5 = ?",qId:"12 + 5 = ?",
+   chips:["12","+","5","=?"],opts:["15","16","17","18"],ans:"17",
+   exp:"12 + 5 = 17.",expId:"12 + 5 = 17."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"vis_seq",
+   q:"14 + 4 = ?",qId:"14 + 4 = ?",
+   chips:["14","+","4","=?"],opts:["16","17","18","19"],ans:"18",
+   exp:"14 + 4 = 18.",expId:"14 + 4 = 18."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"tf",
+   q:"9 + 4 = 13 ?",qId:"9 + 4 = 13 ?",
+   chips:["9","+","4","=","13"],ans:"True",
+   exp:"9 + 4 = 13.",expId:"Benar, 9 + 4 = 13."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"mch",
+   q:"Match sums.",qId:"Cocokkan jumlahnya.",
+   pairs:[["6 + 4","10"],["11 + 3","14"],["9 + 9","18"]],
+   exp:"10, 14, 18.",expId:"10, 14, 18."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"vis_seq",
+   q:"10 + 9 = ?",qId:"10 + 9 = ?",
+   chips:["10","+","9","=?"],opts:["18","19","20","91"],ans:"19",
+   exp:"10 + 9 = 19.",expId:"10 + 9 = 19."},
+  {u:"Unit 2",t:"Addition",tId:"Penjumlahan",type:"tf",
+   q:"7 + 8 = 16 ?",qId:"7 + 8 = 16 ?",
+   chips:["7","+","8","=","16"],ans:"False",
+   exp:"7 + 8 = 15.",expId:"Salah, 7 + 8 = 15."},
+
+  // Subtraction (10 pool -> 7 picked)
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"nl",
+   q:"13 - 4 = ?",qId:"13 - 4 = ?",
+   chips:["13","-4","→ ?"],min:0,max:15,step:1,ans:9,
+   exp:"13 - 4 = 9.",expId:"13 - 4 = 9."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"nl",
+   q:"11 - 3 = ?",qId:"11 - 3 = ?",
+   chips:["11","-3","→ ?"],min:0,max:15,step:1,ans:8,
+   exp:"11 - 3 = 8.",expId:"11 - 3 = 8."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"vis_seq",
+   q:"10 - 3 = ?",qId:"10 - 3 = ?",
+   chips:["🪙 10","-","3","=?"],opts:["6","7","8","13"],ans:"7",
+   exp:"10 - 3 = 7.",expId:"10 - 3 = 7."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"vis_seq",
+   q:"16 - 4 = ?",qId:"16 - 4 = ?",
+   chips:["16","-","4","=?"],opts:["10","11","12","20"],ans:"12",
+   exp:"16 - 4 = 12.",expId:"16 - 4 = 12."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"tf",
+   q:"15 - 5 = 10 ?",qId:"15 - 5 = 10 ?",
+   chips:["15","-","5","=","10"],ans:"True",
+   exp:"15 - 5 = 10.",expId:"Benar, 15 - 5 = 10."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"vis_seq",
+   q:"18 - 6 = ?",qId:"18 - 6 = ?",
+   chips:["18","-","6","=?"],opts:["11","12","13","14"],ans:"12",
+   exp:"18 - 6 = 12.",expId:"18 - 6 = 12."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"mch",
+   q:"Match differences.",qId:"Cocokkan hasilnya.",
+   pairs:[["9 - 4","5"],["14 - 2","12"],["20 - 10","10"]],
+   exp:"5, 12, 10.",expId:"5, 12, 10."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"vis_seq",
+   q:"19 - 7 = ?",qId:"19 - 7 = ?",
+   chips:["19","-","7","=?"],opts:["11","12","13","14"],ans:"12",
+   exp:"19 - 7 = 12.",expId:"19 - 7 = 12."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"vis_seq",
+   q:"17 - 3 = ?",qId:"17 - 3 = ?",
+   chips:["17","-","3","=?"],opts:["13","14","15","20"],ans:"14",
+   exp:"17 - 3 = 14.",expId:"17 - 3 = 14."},
+  {u:"Unit 2",t:"Subtraction",tId:"Pengurangan",type:"tf",
+   q:"12 - 6 = 5 ?",qId:"12 - 6 = 5 ?",
+   chips:["12","-","6","=","5"],ans:"False",
+   exp:"12 - 6 = 6.",expId:"Salah, 12 - 6 = 6."},
+
+  // Opposite Operations (5 pool -> 3 picked)
+  {u:"Unit 2",t:"Opposite Operations",tId:"Operasi Kebalikan",type:"vis_seq",
+   q:"Opposite of 6 + 7 = 13?",qId:"Kebalikan dari 6 + 7 = 13?",
+   chips:["6 + 7 = 13","↔","?"],opts:["13 - 7 = 6","7 - 6 = 13","13 + 6 = 19","10 - 3 = 7"],ans:"13 - 7 = 6",
+   exp:"13 - 7 = 6.",expId:"13 - 7 = 6."},
+  {u:"Unit 2",t:"Opposite Operations",tId:"Operasi Kebalikan",type:"tf",
+   q:"8 + 5 = 13 → 13 - 5 = 8 ?",qId:"8 + 5 = 13 → 13 - 5 = 8 ?",
+   chips:["8 + 5 = 13","→","13 - 5 = 8"],ans:"True",
+   exp:"13 - 5 = 8.",expId:"Benar, 13 - 5 = 8."},
+  {u:"Unit 2",t:"Opposite Operations",tId:"Operasi Kebalikan",type:"mch",
+   q:"Match opposite facts.",qId:"Cocokkan pasangan lawan.",
+   pairs:[["4 + 5 = 9","9 - 5 = 4"],["7 + 3 = 10","10 - 3 = 7"],["10 + 6 = 16","16 - 6 = 10"]],
+   exp:"Opposite pairs match.",expId:"Pasangan kebalikan cocok."},
+  {u:"Unit 2",t:"Opposite Operations",tId:"Operasi Kebalikan",type:"vis_seq",
+   q:"9 + 5 = 14 → 14 - 9 = ?",qId:"9 + 5 = 14 → 14 - 9 = ?",
+   chips:["9 + 5 = 14","14 - 9 = ?"],opts:["4","5","9","19"],ans:"5",
+   exp:"14 - 9 = 5.",expId:"14 - 9 = 5."},
+  {u:"Unit 2",t:"Opposite Operations",tId:"Operasi Kebalikan",type:"tf",
+   q:"7 + 8 = 15 ↔ 15 - 8 = 7 ?",qId:"7 + 8 = 15 ↔ 15 - 8 = 7 ?",
+   chips:["7 + 8 = 15","↔","15 - 8 = 7"],ans:"True",
+   exp:"Opposite pair.",expId:"Benar, pasangan kebalikan."},
+
+  // Store Word Problems (8 pool -> 5 picked)
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"vis_add",
+   q:"8 apples + 7 apples = ?",qId:"8 apel + 7 apel = ?",
+   icon:"apple",a:8,b:7,opts:["14 apples","15 apples","16 apples","1 apple"],ans:"15 apples",
+   exp:"15 apples.",expId:"15 apel."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"vis_seq",
+   q:"18 cans - 5 sold = ?",qId:"18 kaleng - 5 terjual = ?",
+   chips:["🥫 18","-","5","=?"],opts:["12 cans","13 cans","14 cans","23 cans"],ans:"13 cans",
+   exp:"13 cans left.",expId:"Sisa 13 kaleng."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"vis_seq",
+   q:"11 stickers + 6 stickers = ?",qId:"11 stiker + 6 stiker = ?",
+   chips:["⭐ 11","+","6","=?"],opts:["5 stickers","16 stickers","17 stickers","18 stickers"],ans:"17 stickers",
+   exp:"17 stickers.",expId:"17 stiker."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"vis_seq",
+   q:"Need 15 boxes, have 10. More?",qId:"Butuh 15 kotak, ada 10. Kurang?",
+   chips:["📦 10","→ 15","? more"],opts:["4 boxes","5 boxes","15 boxes","25 boxes"],ans:"5 boxes",
+   exp:"5 more boxes.",expId:"Kurang 5 kotak."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"tf",
+   q:"14 coins - 4 spent = 10 left ?",qId:"14 koin - 4 terpakai = sisa 10 ?",
+   chips:["🪙 14","-","4","=","10"],ans:"True",
+   exp:"10 coins left.",expId:"Benar, sisa 10 koin."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"vis_seq",
+   q:"9 oranges + 8 oranges = ?",qId:"9 jeruk + 8 jeruk = ?",
+   chips:["🍊 9","+","8","=?"],opts:["16 oranges","17 oranges","18 oranges","1 orange"],ans:"17 oranges",
+   exp:"17 oranges.",expId:"17 jeruk."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"vis_seq",
+   q:"16 cookies - 6 sold = ?",qId:"16 kue - 6 terjual = ?",
+   chips:["🍪 16","-","6","=?"],opts:["6 cookies","9 cookies","10 cookies","12 cookies"],ans:"10 cookies",
+   exp:"10 cookies left.",expId:"Sisa 10 kue."},
+  {u:"Unit 2",t:"Store Word Problems",tId:"Soal Cerita Toko",type:"tf",
+   q:"6 pens + 7 pens = 13 pens ?",qId:"6 pena + 7 pena = 13 pena ?",
+   chips:["✏️ 6","+","7","=","13"],ans:"True",
+   exp:"13 pens.",expId:"Benar, 13 pena."},
+
+  // Measuring and Angles (5 pool -> 3 picked)
+  {u:"Unit 2",t:"Measuring and Angles",tId:"Pengukuran & Sudut",type:"vis_seq",
+   q:"12 clips vs 7 clips. Difference?",qId:"12 klip vs 7 klip. Selisihnya?",
+   chips:["📎 12","vs","📎 7","→ ?"],opts:["4 paperclips","5 paperclips","6 paperclips","19 paperclips"],ans:"5 paperclips",
+   exp:"5 paperclips longer.",expId:"Lebih panjang 5 klip."},
+  {u:"Unit 2",t:"Measuring and Angles",tId:"Pengukuran & Sudut",type:"vis_sym",
+   q:"What kind of corner is this?",qId:"Sudut apakah ini?",
+   sym:"vis-right-angle",opts:["Square corner (right angle)","Narrow corner","Wide corner","Straight line"],ans:"Square corner (right angle)",
+   exp:"It is like the corner of a box: a square corner.",expId:"Seperti sudut kotak: sudut siku-siku."},
+  {u:"Unit 2",t:"Measuring and Angles",tId:"Pengukuran & Sudut",type:"vis_sym",
+   q:"What kind of corner is this?",qId:"Sudut apakah ini?",
+   sym:"vis-acute",opts:["Square corner (right angle)","Narrow corner","Wide corner","Straight line"],ans:"Narrow corner",
+   exp:"It is narrower than a square corner.",expId:"Lebih sempit dari sudut siku-siku."},
+  {u:"Unit 2",t:"Measuring and Angles",tId:"Pengukuran & Sudut",type:"vis_sym",
+   q:"What kind of corner is this?",qId:"Sudut apakah ini?",
+   sym:"vis-obtuse",opts:["Square corner (right angle)","Narrow corner","Wide corner","Straight line"],ans:"Wide corner",
+   exp:"It is wider than a square corner.",expId:"Lebih lebar dari sudut siku-siku."},
+  {u:"Unit 2",t:"Measuring and Angles",tId:"Pengukuran & Sudut",type:"vis_cmp_sym",
+   q:"More units needed?",qId:"Butuh satuan LEBIH BANYAK?",
+   syms:["vis-ruler-short","vis-ruler-long"],opts:["Short unit","Long unit"],ans:"Short unit",
+   exp:"Short unit needs more.",expId:"Satuan pendek butuh lebih banyak."},
+  {u:"Unit 2",t:"Measuring and Angles",tId:"Pengukuran & Sudut",type:"vis_seq",
+   q:"15 blocks - 5 blocks = ?",qId:"15 balok - 5 balok = ?",
+   chips:["🧱 15","-","5","=?"],opts:["5 blocks","10 blocks","11 blocks","20 blocks"],ans:"10 blocks",
+   exp:"10 blocks.",expId:"10 balok."}
+];
+
+const TOTAL_Q = 25;
+const TOPIC_QUOTAS = [
+  ["Whole Numbers","Bilangan Cacah",3],
+  ["Skip Counting","Loncat Bilangan",3],
+  ["Patterns","Pola",2],
+  ["Place Value","Nilai Tempat",3],
+  ["Subitize and Estimate","Kira & Kelompok",2],
+  ["Addition","Penjumlahan",4],
+  ["Subtraction","Pengurangan",3],
+  ["Opposite Operations","Operasi Kebalikan",1],
+  ["Store Word Problems","Soal Cerita Toko",3],
+  ["Measuring and Angles","Pengukuran & Sudut",1]
+];
+// 5 mini lessons x 5 questions. parts = [topic, how many]
+const LESSONS = [
+  {en:"Count & Compare",id:"Hitung & Bandingkan",parts:[["Whole Numbers",3],["Subitize and Estimate",2]]},
+  {en:"Patterns & Jumps",id:"Pola & Loncat",parts:[["Skip Counting",3],["Patterns",2]]},
+  {en:"Tens & Adding",id:"Puluhan & Tambah",parts:[["Place Value",3],["Addition",2]]},
+  {en:"Add & Take Away",id:"Tambah & Kurang",parts:[["Addition",2],["Subtraction",3]]},
+  {en:"Store Time",id:"Waktu Toko",parts:[["Opposite Operations",1],["Store Word Problems",3],["Measuring and Angles",1]]}
+];
+const CHEERS = [
+  ["Great job, Abe!","Hebat, Abe!"],
+  ["Bolo cheers for you!","Bolo bersorak untukmu!"],
+  ["Halfway hero!","Pahlawan setengah jalan!"],
+  ["Zuzu says awesome!","Zuzu bilang keren!"],
+  ["Store Champion!","Juara Toko!"]
+];
+// difficulty per BANK item, in file order: 1 easy, 2 medium, 3 hard (used to put easy ones first in each lesson)
+const LV = {
+  "Whole Numbers":"11122223","Skip Counting":"12112121","Patterns":"11122232",
+  "Place Value":"112232233","Subitize and Estimate":"112322","Addition":"1222211222",
+  "Subtraction":"1122212222","Opposite Operations":"23233","Store Word Problems":"12212221",
+  "Measuring and Angles":"212321"
+};
+const TOTAL_SEC = 1800; // soft cap: 30 minutes, only a gentle message, never ends the game
+const STORE_KEY = "abe_store_save_v5";
+const HIST_KEY = "abe_store_hist_v5";
+const MUTE_KEY = "abe_store_mute_v5";
+const SEEN_KEY = "abe_store_seen_v5";
+
+function shuffleArr(arr){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildSessionQuestions(){
+  // every topic has a pool bigger than its quota. Questions Abe has not seen come first,
+  // so "play again" gives new ones until the pool runs out; then that topic starts over.
+  let seen = [];
+  try{ seen = JSON.parse(lsGet(SEEN_KEY) || "[]"); }catch(e){}
+  const seenSet = new Set(seen);
+  const picked = {};
+  TOPIC_QUOTAS.forEach(([topic,,quota])=>{
+    const lv = LV[topic] || "";
+    const pool = BANK.filter(q=>q.t === topic).map((q,i)=>({...q, id: topic+"|"+i, lv:+(lv[i]||2)}));
+    const fresh = shuffleArr(pool.filter(q=>!seenSet.has(q.id)));
+    const old = shuffleArr(pool.filter(q=>seenSet.has(q.id)));
+    let chosen = fresh.slice(0, quota);
+    if(chosen.length < quota){
+      chosen = chosen.concat(old.slice(0, quota - chosen.length));
+      pool.forEach(q=>seenSet.delete(q.id));      // pool used up: reset this topic
+    }
+    chosen.forEach(q=>{ seenSet.add(q.id); if(q.opts) q.opts = shuffleArr(q.opts); });
+    picked[topic] = chosen;
+  });
+  lsSet(SEEN_KEY, JSON.stringify([...seenSet]));
+  const out = [];
+  LESSONS.forEach(L=>{
+    const part = [];
+    L.parts.forEach(([topic,n])=>{ part.push(...picked[topic].splice(0,n)); });
+    part.sort((x,y)=>x.lv-y.lv);   // easy first, hard last
+    out.push(...part);
+  });
+  return out;
+}
+
+let sessionQs = [];
+let state = {
+  idx: 0, coins: 0, mode: "practice", tries: {}, elapsedSec: 0, capShown: false,
+  timerStarted: false, answers: {}, finished: false, qList: sessionQs
+};
+let muted = lsGet(MUTE_KEY) === "1";
+let timerId = null;
+let paused = false;
+let audioCtx = null;
+
+// Reliable iOS Safari Web Audio unlock & sound effects (right/wrong answers + lesson/end fanfare)
+function unlockAudio(){
+  try{
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === "suspended"){
+      audioCtx.resume();
+    }
+    if(audioCtx){
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    }
+  }catch(e){}
+}
+["touchstart","touchend","pointerdown","click"].forEach(ev=>{
+  document.addEventListener(ev, unlockAudio, {passive:true});
+});
+
+async function tone(freq, dur, type="sine", delay=0, vol=0.25){
+  if(muted) return;
+  unlockAudio();
+  if(!audioCtx) return;
+  if(audioCtx.state === "suspended"){
+    try{ await audioCtx.resume(); }catch(e){}
+  }
+  const t = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+const sfx = {
+  ok: ()=> { tone(523.25,0.14,"triangle",0,0.28); tone(659.25,0.14,"triangle",0.11,0.28); tone(783.99,0.28,"triangle",0.22,0.3); },   // chime
+  no: ()=> { tone(130.81,0.38,"sawtooth",0,0.2); tone(138.59,0.38,"square",0,0.12); }                                                   // buzz
+};
+
+// ---- read aloud (speechSynthesis) ----
+function speakable(q){
+  const clean = t => String(t)
+    .replace(/[^\x00-\x7F↔→≈]/g," ")
+    .replace(/->/g," to ").replace(/→/g," to ").replace(/↔/g," and ").replace(/≈/g," about ")
+    .replace(/\+/g," plus ").replace(/ - /g," minus ").replace(/=/g," equals ")
+    .replace(/</g," is less than ").replace(/>/g," is more than ")
+    .replace(/\?/g," what ").replace(/\s+/g," ").trim();
+  let txt = clean(q.q);
+  const toks = (q.type==="pat") ? q.seq : (q.type==="vis_seq" && !/\d/.test(q.q)) ? q.chips : null;
+  if(toks){ const t = toks.map(clean).filter(Boolean).join(", "); if(t) txt += ". " + t; }
+  return txt;
+}
+function speak(){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    const q = state.qList[state.idx]; if(!q) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(speakable(q));
+    u.lang = "en-GB"; u.rate = 0.85; u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){} }
+
+function saveState(){ lsSet(STORE_KEY, JSON.stringify(state)); }
+function loadState(){
+  try{
+    const raw = lsGet(STORE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && typeof p.idx === "number" && Array.isArray(p.qList) && p.qList.length === TOTAL_Q && !p.finished) return p;
+    }
+  }catch(e){}
+  return null;
+}
+
+function showScreen(id){
+  ["scr-start","scr-map","scr-q","scr-lesson","scr-report"].forEach(s=>{
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+  document.getElementById("hud").classList.toggle("hidden", id === "scr-start");
+}
+
+function fmtTime(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return `${m}:${s}`;
+}
+
+function updateHud(){
+  document.getElementById("hud-prog").textContent = `Q ${Math.min(state.idx+1,TOTAL_Q)}/${TOTAL_Q}`;
+  document.getElementById("hud-coins").textContent = `🪙 ${state.coins}`;
+  document.getElementById("hud-mode").textContent = state.mode === "test" ? "📝 Test" : "✏️ Practice";
+  document.getElementById("btn-mute").textContent = muted ? "🔇" : "🔊";
+  const rightCnt = Object.values(state.answers).filter(a=>a.ok).length;
+  const wrongCnt = Object.values(state.answers).filter(a=>!a.ok).length;
+  document.getElementById("map-sb-score").textContent = `🏆 Score: ${rightCnt}/${TOTAL_Q}`;
+  document.getElementById("q-live-score").textContent = `✓ ${rightCnt} • ✗ ${wrongCnt}`;
+}
+
+function startTimer(){
+  if(timerId) clearInterval(timerId);
+  timerId = setInterval(()=>{
+    if(paused || state.finished || !state.timerStarted) return;
+    state.elapsedSec++;
+    if(state.elapsedSec % 5 === 0) saveState();
+    if(state.elapsedSec >= TOTAL_SEC && !state.capShown){
+      state.capShown = true; saveState();
+      document.getElementById("mod-cap").classList.remove("hidden");
+    }
+  }, 1000);
+}
+
+function renderMap(){
+  const grid = document.getElementById("map-grid");
+  grid.innerHTML = "";
+  const currLesson = Math.floor(state.idx / 5);
+  LESSONS.forEach((L, i)=>{
+    const start = i*5;
+    let rightCount = 0, answeredCount = 0;
+    for(let k=start; k<start+5; k++){
+      if(state.answers[k]){ answeredCount++; if(state.answers[k].ok) rightCount++; }
+    }
+    const div = document.createElement("div");
+    div.className = "stone" + (answeredCount===5 ? " done" : (i===currLesson ? " curr" : ""));
+    const stars = answeredCount===5 ? (rightCount===5?"⭐⭐⭐":rightCount>=3?"⭐⭐":"⭐") : "☆☆☆";
+    div.innerHTML = `<div class="stone-num">${answeredCount===5?"✓ ":""}L${i+1}</div>
+      <div class="stone-lbl">${L.en}<span class="id-sub" style="font-size:14px">${L.id}</span></div>
+      <div class="stone-stars">${stars}</div>`;
+    grid.appendChild(div);
+  });
+
+  const sbTopics = document.getElementById("map-sb-topics");
+  sbTopics.innerHTML = "";
+  getTopicStats().forEach(ts=>{
+    const d = document.createElement("div");
+    d.className = "sb-item";
+    d.innerHTML = `<span>${ts.topic}<span class="id-sub" style="font-size:14px">${ts.topicId}</span></span><span>${ts.right}/${ts.total}</span>`;
+    sbTopics.appendChild(d);
+  });
+
+  showScreen("scr-map");
+  updateHud();
+}
+
+let tempBuild = {tens:0, ones:0};
+let tempMatch = {left:null, pairs:{}};
+
+function renderQuestion(){
+  if(state.idx >= TOTAL_Q){ finishGame(); return; }
+  paused = false;
+  state.timerStarted = true;
+  const q = state.qList[state.idx];
+  document.getElementById("q-unit").textContent = `${q.u} • ${q.t} (${q.tId})`;
+  document.getElementById("q-text").innerHTML = `${state.idx+1}. ${q.q}<span class="id-sub">${q.qId}</span>`;
+  const fb = document.getElementById("q-fb");
+  fb.classList.add("hidden");
+  fb.className = "fb-box hidden";
+
+  const body = document.getElementById("q-body");
+  body.innerHTML = "";
+  const prev = state.answers[state.idx];
+
+  if(q.type === "cnt"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    for(let i=0;i<q.vis.n;i++){
+      stage.innerHTML += `<svg width="56" height="56"><use href="#item-${q.vis.icon}"/></svg>`;
+    }
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_add"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    const g1 = document.createElement("div"); g1.className = "vis-group";
+    for(let i=0;i<q.a;i++) g1.innerHTML += `<svg width="46" height="46"><use href="#item-${q.icon}"/></svg>`;
+    const op = document.createElement("div"); op.className = "vis-op"; op.textContent = "+";
+    const g2 = document.createElement("div"); g2.className = "vis-group";
+    for(let i=0;i<q.b;i++) g2.innerHTML += `<svg width="46" height="46"><use href="#item-${q.icon}"/></svg>`;
+    stage.append(g1, op, g2);
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_cmp"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.groups.forEach((g, idx)=>{
+      const box = document.createElement("div"); box.className = "vis-group";
+      for(let i=0;i<g.n;i++) box.innerHTML += `<svg width="44" height="44"><use href="#item-${g.icon}"/></svg>`;
+      stage.appendChild(box);
+      if(idx === 0){ const vs = document.createElement("div"); vs.className = "vis-op"; vs.textContent = "VS"; stage.appendChild(vs); }
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "est"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    const mk = (n,label)=>{
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px";
+      const g = document.createElement("div"); g.className = "vis-group";
+      g.style.maxWidth = n>12 ? "340px" : "200px";
+      for(let i=0;i<n;i++) g.innerHTML += `<svg width="30" height="30"><use href="#item-${q.est.icon}"/></svg>`;
+      const lb = document.createElement("div"); lb.className = "vis-chip"; lb.textContent = label;
+      wrap.append(g, lb);
+      return wrap;
+    };
+    stage.append(mk(q.est.ref, String(q.est.ref)), mk(q.est.n, "?"));
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_sym"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    stage.innerHTML = `<svg width="160" height="130"><use href="#${q.sym}"/></svg>`;
+    body.appendChild(stage);
+    if(q.opts) renderOptions(body, q.opts, prev);
+    else renderOptions(body, ["True","False"], prev);
+  }
+  else if(q.type === "vis_cmp_sym"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.syms.forEach((s, idx)=>{
+      stage.innerHTML += `<svg width="150" height="68"><use href="#${s}"/></svg>`;
+      if(idx === 0) stage.innerHTML += `<span class="vis-op">VS</span>`;
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "vis_seq"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.chips.forEach(c=>{
+      const el = document.createElement("div"); el.className = "vis-chip"; el.textContent = c;
+      stage.appendChild(el);
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "pat"){
+    const stage = document.createElement("div");
+    stage.className = "visual-stage";
+    q.seq.forEach(tok=>{
+      const tile = document.createElement("div");
+      tile.className = "vis-chip";
+      tile.style.fontSize = "36px";
+      tile.textContent = tok;
+      stage.appendChild(tile);
+    });
+    body.appendChild(stage);
+    renderOptions(body, q.opts, prev);
+  }
+  else if(q.type === "tf"){
+    if(q.chips){
+      const stage = document.createElement("div");
+      stage.className = "visual-stage";
+      q.chips.forEach(c=>{
+        const el = document.createElement("div"); el.className = "vis-chip"; el.textContent = c;
+        stage.appendChild(el);
+      });
+      body.appendChild(stage);
+    }
+    renderOptions(body, ["True","False"], prev);
+  }
+  else if(q.type === "nl"){
+    if(q.chips){
+      const stage = document.createElement("div");
+      stage.className = "visual-stage";
+      q.chips.forEach(c=>{
+        const el = document.createElement("div"); el.className = "vis-chip"; el.textContent = c;
+        stage.appendChild(el);
+      });
+      body.appendChild(stage);
+    }
+    const wrap = document.createElement("div");
+    wrap.className = "nl-scroll";
+    const row = document.createElement("div");
+    row.className = "nl-row";
+    for(let n=q.min; n<=q.max; n+=q.step){
+      const b = document.createElement("button");
+      b.className = "nl-tick";
+      b.textContent = n;
+      if(prev){
+        b.disabled = true;
+        if(String(n) === String(q.ans) && (prev.ok || state.mode === "practice")) b.classList.add("right");
+        else if(String(n) === String(prev.given) && String(n) !== String(q.ans)) b.classList.add("wrong");
+      } else if((state.tries[state.idx] || []).includes(String(n))){
+        b.disabled = true; b.classList.add("wrong");
+      } else {
+        b.onclick = ()=> submitAnswer(n);
+      }
+      row.appendChild(b);
+    }
+    wrap.appendChild(row);
+    body.appendChild(wrap);
+  }
+  else if(q.type === "bld"){
+    tempBuild = {tens:0, ones:0};
+    const tray = document.createElement("div");
+    tray.className = "blocks-tray";
+    const readout = document.createElement("div");
+    readout.style.cssText = "font-size:26px;font-weight:900;text-align:center;margin:8px 0";
+    readout.textContent = "= 0";
+    const ctrls = document.createElement("div");
+    ctrls.style.cssText = "display:flex;gap:12px;justify-content:center;flex-wrap:wrap";
+    const b10 = document.createElement("button"); b10.className="btn-org"; b10.innerHTML="+10<span class='btn-sub'>Puluhan</span>";
+    const b1 = document.createElement("button"); b1.className="btn-blue"; b1.innerHTML="+1<span class='btn-sub'>Satuan</span>";
+    const bClr = document.createElement("button"); bClr.innerHTML="Clear<span class='btn-sub'>Hapus</span>";
+    const bSub = document.createElement("button"); bSub.className="btn-ok"; bSub.innerHTML="✓ Check<span class='btn-sub'>Cek</span>";
+
+    function redrawBlocks(){
+      tray.innerHTML = "";
+      for(let i=0;i<tempBuild.tens;i++){
+        const r = document.createElement("div"); r.className="ten-rod";
+        r.innerHTML = "<span></span>".repeat(10);
+        tray.appendChild(r);
+      }
+      for(let i=0;i<tempBuild.ones;i++){
+        const c = document.createElement("div"); c.className="one-cube";
+        tray.appendChild(c);
+      }
+      readout.textContent = `= ${tempBuild.tens*10 + tempBuild.ones}`;
+    }
+    b10.onclick = ()=>{ if(tempBuild.tens<9){tempBuild.tens++; redrawBlocks();} };
+    b1.onclick = ()=>{ if(tempBuild.ones<15){tempBuild.ones++; redrawBlocks();} };
+    bClr.onclick = ()=>{ tempBuild={tens:0,ones:0}; redrawBlocks(); };
+    bSub.onclick = ()=>{ submitAnswer(tempBuild.tens*10 + tempBuild.ones); };
+    if(prev){
+      [b10,b1,bClr,bSub].forEach(x=>x.disabled=true);
+      readout.textContent = (state.mode === "test" && !prev.ok) ? `= ${prev.given}` : `= ${prev.given} (Target: ${q.target})`;
+    }
+    ctrls.append(b10,b1,bClr,bSub);
+    body.append(tray, readout, ctrls);
+  }
+  else if(q.type === "mch"){
+    tempMatch = {left:null, pairs:{}};
+    const wrap = document.createElement("div");
+    wrap.className = "match-wrap";
+    const colL = document.createElement("div"); colL.className = "match-col";
+    const colR = document.createElement("div"); colR.className = "match-col";
+    const lefts = shuffleArr(q.pairs.map(p=>p[0]));
+    const rights = shuffleArr(q.pairs.map(p=>p[1]));
+
+    lefts.forEach(txt=>{
+      const b = document.createElement("button");
+      b.textContent = txt;
+      if(prev) b.disabled = true;
+      b.onclick = ()=>{
+        colL.querySelectorAll("button").forEach(x=>x.classList.remove("picked"));
+        b.classList.add("picked");
+        tempMatch.left = txt;
+      };
+      colL.appendChild(b);
+    });
+    rights.forEach(txt=>{
+      const b = document.createElement("button");
+      b.textContent = txt;
+      if(prev) b.disabled = true;
+      b.onclick = ()=>{
+        if(!tempMatch.left) return;
+        tempMatch.pairs[tempMatch.left] = txt;
+        colL.querySelectorAll("button").forEach(x=>{
+          if(x.textContent === tempMatch.left){ x.classList.remove("picked"); x.classList.add("paired"); x.disabled=true; }
+        });
+        b.classList.add("paired"); b.disabled=true;
+        tempMatch.left = null;
+        if(Object.keys(tempMatch.pairs).length === q.pairs.length){
+          const allOk = q.pairs.every(p=>tempMatch.pairs[p[0]] === p[1]);
+          const summary = Object.entries(tempMatch.pairs).map(([k,v])=>`${k}->${v}`).join(", ");
+          submitAnswer(allOk ? "All Matched" : summary, allOk);
+        }
+      };
+      colR.appendChild(b);
+    });
+    wrap.append(colL, colR);
+    body.appendChild(wrap);
+  }
+
+  showScreen("scr-q");
+  updateHud();
+  if(prev) showFeedback(q, prev.ok);
+  else if((state.tries[state.idx]||[]).length) showFeedback(q, false);
+
+}
+
+function renderOptions(container, opts, prev){
+  const grid = document.createElement("div");
+  grid.className = "opts-grid";
+  const q = state.qList[state.idx];
+  opts.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    if(opt === "True") b.innerHTML = "✓ True<span class='btn-sub'>Benar</span>";
+    else if(opt === "False") b.innerHTML = "✗ False<span class='btn-sub'>Salah</span>";
+    else b.textContent = opt;
+
+    const tried = (state.tries[state.idx] || []);
+    if(prev){
+      b.disabled = true;
+      if(String(opt) === String(q.ans) && (prev.ok || state.mode === "practice")) b.classList.add("right");
+      else if(String(opt) === String(prev.given) && String(opt) !== String(q.ans)) b.classList.add("wrong");
+    } else if(tried.includes(String(opt))){
+      b.disabled = true; b.classList.add("wrong");
+    } else {
+      b.onclick = ()=> submitAnswer(opt);
+    }
+    grid.appendChild(b);
+  });
+  container.appendChild(grid);
+}
+
+const MAX_TRIES = 3;
+function submitAnswer(given, overrideOk){
+  if(state.answers[state.idx]) return;
+  stopSpeak();
+  state.timerStarted = true;
+  const q = state.qList[state.idx];
+  const expected = q.type === "bld" ? q.target : (q.type === "mch" ? "All Matched" : q.ans);
+  const ok = typeof overrideOk === "boolean" ? overrideOk : (String(given) === String(expected));
+  const shownCorrect = q.type === "mch" ? q.pairs.map(p=>`${p[0]}->${p[1]}`).join(", ") : String(expected);
+  const tr = state.tries[state.idx] || (state.tries[state.idx] = []);
+  if(state.mode === "practice"){
+    if(ok){
+      state.answers[state.idx] = {given: String(given), correct: shownCorrect, ok: tr.length === 0, wrongs: tr.slice(), tries: tr.length + 1};
+      sfx.ok();
+    } else {
+      tr.push(String(given));
+      sfx.no();
+      if(tr.length >= MAX_TRIES){      // stuck: show the answer and move on
+        state.answers[state.idx] = {given: String(given), correct: shownCorrect, ok: false, wrongs: tr.slice(), tries: tr.length, revealed: true};
+      }
+    }
+  } else {
+    state.answers[state.idx] = {given: String(given), correct: shownCorrect, ok, wrongs: ok ? [] : [String(given)], tries: 1};
+    if(ok) sfx.ok(); else sfx.no();
+  }
+  saveState();
+  renderQuestion();
+}
+
+function showFeedback(q, ok){
+  const fb = document.getElementById("q-fb");
+  const head = document.getElementById("fb-head");
+  const exp = document.getElementById("fb-exp");
+  const nextWrap = document.getElementById("btn-next-q").parentElement;
+  const a = state.answers[state.idx];
+  fb.classList.remove("hidden");
+  fb.classList.remove("ok","no");
+  const ansLabel = q.type === "bld" ? q.target : (q.type === "mch" ? q.pairs.map(p=>`${p[0]}=${p[1]}`).join(", ") : q.ans);
+  if(!a){
+    // practice mode, wrong, still trying: no answer, no clue
+    fb.classList.add("no");
+    head.innerHTML = `<span class="badge-shape shape-diamond"><span>✗</span></span><span>Not yet. Try again! / Coba lagi!</span>`;
+    exp.innerHTML = "";
+    nextWrap.classList.add("hidden");
+    return;
+  }
+  nextWrap.classList.remove("hidden");
+  fb.classList.add(a.revealed || !a.ok && state.mode === "test" ? "no" : "ok");
+  if(state.mode === "test"){
+    if(a.ok) head.innerHTML = `<span class="badge-shape shape-circle">✓</span><span>✓ Correct! / Benar!</span>`;
+    else head.innerHTML = `<span class="badge-shape shape-diamond"><span>✗</span></span><span>✗ Not right / Belum tepat</span>`;
+    exp.innerHTML = "";
+  } else if(a.revealed){
+    head.innerHTML = `<span class="badge-shape shape-diamond"><span>✗</span></span><span>Good try, Abe! / Bagus sudah mencoba!</span>`;
+    exp.innerHTML = `Answer: ${ansLabel} • ${q.exp}<span class="id-sub">${q.expId}</span>`;
+  } else {
+    head.innerHTML = `<span class="badge-shape shape-circle">✓</span><span>✓ ${a.tries>1 ? "You got it! / Berhasil!" : "Correct! / Benar!"}</span>`;
+    exp.innerHTML = `${ansLabel} • ${q.exp}<span class="id-sub">${q.expId}</span>`;
+  }
+}
+
+function nextStep(){
+  const completedIdx = state.idx;
+  state.idx++;
+  saveState();
+
+  stopSpeak();
+  if((completedIdx + 1) % 5 === 0){
+    const L = Math.floor(completedIdx / 5);
+    let right = 0;
+    for(let i=L*5; i<L*5+5; i++) if(state.answers[i]?.ok) right++;
+    state.coins += 1;
+    saveState();
+    document.getElementById("les-title").innerHTML = `Lesson ${L+1}: ${LESSONS[L].en} done!<span class="id-sub">Pelajaran ${L+1}: ${LESSONS[L].id} selesai!</span>`;
+    document.getElementById("les-stars").textContent = right===5 ? "⭐⭐⭐" : (right>=3 ? "⭐⭐" : "⭐");
+    document.getElementById("les-coin-msg").innerHTML = `${right}/5 • +1 🪙 (Total: ${state.coins})<span class="id-sub">${right}/5 • +1 Koin (Total: ${state.coins})</span>`;
+    document.getElementById("les-cheer").innerHTML = `${CHEERS[L][0]}<span class="id-sub">${CHEERS[L][1]}</span>`;
+    document.getElementById("btn-les-next").innerHTML = state.idx >= TOTAL_Q ? "Report 🏆<span class='btn-sub'>Laporan</span>" : "Next ➡️<span class='btn-sub'>Berikutnya</span>";
+    showScreen("scr-lesson");
+    updateHud();
+    return;
+  }
+  renderQuestion();
+}
+
+function getTopicStats(){
+  const map = {};
+  TOPIC_QUOTAS.forEach(([en, id])=>map[en]={topic:en, topicId:id, right:0, total:0, pct:1});
+  state.qList.forEach((q,i)=>{
+    map[q.t].total++;
+    if(state.answers[i]?.ok) map[q.t].right++;
+  });
+  const arr = TOPIC_QUOTAS.map(([en])=>{
+    const o = map[en];
+    o.pct = o.right / o.total;
+    return o;
+  });
+  const elig = arr.filter(x=>x.total>=2 && x.pct<1);
+  if(elig.length){
+    const minPct = Math.min(...elig.map(x=>x.pct));
+    elig.forEach(x=>{ if(x.pct === minPct) x.weak = true; });
+  }
+  return arr;
+}
+
+function reportBits(){
+  const totalRight = Object.values(state.answers).filter(a=>a.ok).length;
+  const answered = Object.keys(state.answers).length;
+  const pct = Math.round((totalRight/TOTAL_Q)*100);
+  const mins = Math.floor(state.elapsedSec/60);
+  const secs = state.elapsedSec%60;
+  return {totalRight, answered, unanswered: TOTAL_Q-answered, pct, mins, secs};
+}
+
+function buildReportText(){
+  const r = reportBits();
+  let lines = [
+    `Abe's Little Store - Year 1 Math Report`,
+    `Score: ${r.totalRight} out of ${TOTAL_Q} (${r.pct}%)`,
+    `Mode: ${state.mode === "test" ? "Test (one try)" : "Practice (score = right on the first try)"}`,
+    `Time used: ${r.mins}m ${r.secs}s`
+  ];
+  if(r.unanswered) lines.push(`Not answered: ${r.unanswered}`);
+  lines.push(``, `Score by Topic:`);
+  getTopicStats().forEach(ts=>{
+    lines.push(`- ${ts.topic} (${ts.topicId}): ${ts.right}/${ts.total}${ts.weak ? " [Practice next]" : ""}${ts.total<2 ? " (1 question only)" : ""}`);
+  });
+  const wrongs = [];
+  state.qList.forEach((q,i)=>{
+    const a = state.answers[i];
+    if(a && !a.ok) wrongs.push(`Q${i+1} (${q.t}): ${q.q} | Abe: ${(a.wrongs&&a.wrongs.length?a.wrongs:[a.given]).join(", ")}${a.revealed?" (needed the answer)":""} | Correct: ${a.correct}`);
+  });
+  if(wrongs.length){
+    lines.push(``, `Questions to Review:`);
+    wrongs.forEach(w=>lines.push(w));
+  }
+  return lines.join("\n");
+}
+
+function finishGame(){
+  if(timerId) clearInterval(timerId);
+  stopSpeak();
+  const alreadySaved = state.finished;
+  state.finished = true;
+  saveState();
+
+  const r = reportBits();
+  const topicStats = getTopicStats();
+
+  if(!alreadySaved){
+    try{
+      const hist = JSON.parse(lsGet(HIST_KEY) || "[]");
+      hist.unshift({
+        date: new Date().toLocaleDateString(),
+        score: `${r.totalRight}/${TOTAL_Q} (${r.pct}%)`,
+        time: `${r.mins}m ${r.secs}s`,
+        mode: state.mode,
+        topics: topicStats.map(t=>`${t.topic}: ${t.right}/${t.total}`).join(", ")
+      });
+      lsSet(HIST_KEY, JSON.stringify(hist.slice(0,20)));
+    }catch(e){}
+  }
+
+  document.getElementById("rep-score").textContent = `${r.totalRight} out of ${TOTAL_Q} (${r.pct}%)`;
+  document.getElementById("rep-meta").innerHTML = `${state.mode === "test" ? "Test" : "Practice (first try)"} • Time used: ${r.mins}m ${r.secs}s${r.unanswered ? " • Not answered: "+r.unanswered : ""}<span class="id-sub">Waktu: ${r.mins}m ${r.secs}d</span>`;
+
+  const tbody = document.getElementById("rep-topics");
+  tbody.innerHTML = "";
+  topicStats.forEach(ts=>{
+    const tr = document.createElement("tr");
+    if(ts.weak) tr.className = "weak";
+    tr.innerHTML = `<td>${ts.topic}<span class="id-sub" style="font-size:15px">${ts.topicId}</span></td><td>${ts.right} / ${ts.total}${ts.weak ? " ⭐ practice" : ""}${ts.total<2 ? " <small>(1 Q)</small>" : ""}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const wWrap = document.getElementById("rep-wrong-wrap");
+  const wList = document.getElementById("rep-wrongs");
+  wList.innerHTML = "";
+  let wrongCount = 0;
+  state.qList.forEach((q,i)=>{
+    const a = state.answers[i];
+    if(a && !a.ok){
+      wrongCount++;
+      const div = document.createElement("div");
+      div.style.cssText = "border:2px solid var(--ink);border-radius:14px;padding:10px;margin:8px 0;background:#FFF5F5;font-size:20px";
+      div.innerHTML = `<strong>Q${i+1} (${q.t}):</strong> ${q.q} <span style="color:#475569">(${q.qId})</span><br>
+        <span style="color:var(--no)">✗ Abe: ${(a.wrongs&&a.wrongs.length?a.wrongs:[a.given]).join(", ")}</span> • <span style="color:var(--ok)">✓ ${a.correct}</span>`;
+      wList.appendChild(div);
+    }
+  });
+  wWrap.classList.toggle("hidden", wrongCount === 0);
+  showScreen("scr-report");
+}
+
+function goHome(){
+  paused = true;
+  saveState();
+  checkResumeBtn();
+  showScreen("scr-start");
+}
+
+function startFreshGame(mode){
+  unlockAudio();
+  sessionQs = buildSessionQuestions();
+  state = {idx:0,coins:0,mode:mode||"practice",tries:{},elapsedSec:0,capShown:false,timerStarted:false,answers:{},finished:false,qList:sessionQs};
+  paused = false;
+  saveState();
+  startTimer();
+  renderMap();
+}
+
+document.getElementById("btn-start-practice").onclick = ()=> startFreshGame("practice");
+document.getElementById("btn-start-test").onclick = ()=> startFreshGame("test");
+document.getElementById("btn-play-again").onclick = ()=>{ lsDel(STORE_KEY); checkResumeBtn(); showScreen("scr-start"); };
+document.getElementById("btn-resume").onclick = ()=>{
+  unlockAudio();
+  const saved = loadState();
+  if(saved){ state = saved; sessionQs = saved.qList; if(!state.tries) state.tries = {}; if(!state.mode) state.mode = "practice"; }
+  paused = false;
+  startTimer();
+  renderMap();
+};
+document.getElementById("btn-home").onclick = goHome;
+document.getElementById("btn-go-q").onclick = ()=> renderQuestion();
+document.getElementById("btn-map").onclick = ()=> renderMap();
+document.getElementById("btn-toggle-sb").onclick = ()=> document.getElementById("map-sb-panel").classList.toggle("hidden");
+document.getElementById("btn-speak").onclick = speak;
+document.getElementById("btn-cap-ok").onclick = ()=> document.getElementById("mod-cap").classList.add("hidden");
+document.getElementById("btn-next-q").onclick = nextStep;
+document.getElementById("btn-les-next").onclick = ()=>{
+  if(state.idx >= TOTAL_Q){ finishGame(); return; }
+  renderQuestion();
+};
+document.getElementById("btn-les-map").onclick = ()=>{ if(state.idx >= TOTAL_Q) finishGame(); else renderMap(); };
+document.getElementById("btn-mute").onclick = ()=>{
+  muted = !muted;
+  if(muted) stopSpeak();
+  lsSet(MUTE_KEY, muted ? "1" : "0");
+  if(!muted) unlockAudio();
+  updateHud();
+};
+document.getElementById("btn-pause").onclick = ()=>{ paused = true; stopSpeak(); saveState(); document.getElementById("mod-pause").classList.remove("hidden"); };
+document.getElementById("btn-unpause").onclick = ()=>{ paused = false; document.getElementById("mod-pause").classList.add("hidden"); };
+document.getElementById("btn-pause-home").onclick = ()=>{
+  document.getElementById("mod-pause").classList.add("hidden");
+  goHome();
+};
+document.getElementById("btn-share").onclick = async ()=>{
+  const txt = buildReportText();
+  if(navigator.share){ try{ await navigator.share({title:"Abe's Math Report", text:txt}); return; }catch(e){} }
+  navigator.clipboard?.writeText(txt);
+  document.getElementById("copy-msg").textContent = "✓ Copied / Tersalin!";
+};
+document.getElementById("btn-copy").onclick = ()=>{
+  navigator.clipboard?.writeText(buildReportText());
+  document.getElementById("copy-msg").textContent = "✓ Copied / Tersalin!";
+};
+
+let pinBuf = "";
+function renderPinPad(){
+  const pad = document.getElementById("pin-pad");
+  pad.innerHTML = "";
+  ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k=>{
+    const b = document.createElement("button");
+    b.textContent = k;
+    b.onclick = ()=>{
+      if(k==="⌫") pinBuf = pinBuf.slice(0,-1);
+      else if(k==="✓") checkPin();
+      else if(pinBuf.length < 4){ pinBuf += k; if(pinBuf.length===4) checkPin(); }
+      document.getElementById("pin-dots").textContent = pinBuf.padEnd(4,"_").split("").join(" ");
+    };
+    pad.appendChild(b);
+  });
+}
+function checkPin(){
+  if(pinBuf === ["7","4","4","7"].join("")){
+    document.getElementById("pin-view").classList.add("hidden");
+    document.getElementById("parent-data").classList.remove("hidden");
+    const list = document.getElementById("history-list");
+    const hist = JSON.parse(lsGet(HIST_KEY) || "[]");
+    list.innerHTML = hist.length ? hist.map(h=>`<div style="border:2px solid var(--ink);border-radius:12px;padding:8px;margin:6px 0;font-size:19px">
+      <strong>${h.date}</strong> — ${h.score} (${h.time}${h.mode ? ", "+h.mode : ""})<br><small>${h.topics}</small></div>`).join("") : "<p>No finished attempts yet.</p>";
+  } else {
+    pinBuf = "";
+    document.getElementById("pin-dots").textContent = "_ _ _ _";
+  }
+}
+document.getElementById("btn-parent-open").onclick = ()=>{
+  pinBuf=""; document.getElementById("pin-dots").textContent = "_ _ _ _";
+  document.getElementById("pin-view").classList.remove("hidden");
+  document.getElementById("parent-data").classList.add("hidden");
+  renderPinPad(); document.getElementById("mod-parent").classList.remove("hidden");
+};
+document.getElementById("btn-pin-close").onclick = ()=> document.getElementById("mod-parent").classList.add("hidden");
+document.getElementById("btn-parent-done").onclick = ()=> document.getElementById("mod-parent").classList.add("hidden");
+document.getElementById("btn-reset-all").onclick = ()=>{
+  lsDel(STORE_KEY); lsDel(HIST_KEY); lsDel(SEEN_KEY);
+  checkResumeBtn();
+  document.getElementById("history-list").innerHTML = "<p>Cleared / Dihapus.</p>";
+};
+
+// touch-action:manipulation (CSS) already stops double-tap zoom; block pinch only
+["gesturestart","gesturechange","gestureend","dblclick"].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault()));
+
+function checkResumeBtn(){ document.getElementById("btn-resume").classList.toggle("hidden", !loadState()); }
+checkResumeBtn();
+</script>
+</body>
+</html>
