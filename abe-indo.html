@@ -264,7 +264,6 @@ tr.weak{background:var(--org-l);font-weight:800}
     <div class="card">
       <div class="q-top">
         <span class="q-tag" id="q-unit">Unit 1 • Whole Numbers</span>
-        <button class="icon-btn btn-soft" id="btn-speak" aria-label="Listen" style="min-height:52px">🔊 Listen<span class="btn-sub">Dengar</span></button>
         <span class="pill" style="font-size:19px;padding:4px 12px" id="q-live-score">✓ 0 • ✗ 0</span>
       </div>
       <div class="q-prompt" id="q-text"></div>
@@ -1260,7 +1259,6 @@ document.getElementById("btn-home").onclick = goHome;
 document.getElementById("btn-go-q").onclick = ()=> renderQuestion();
 document.getElementById("btn-map").onclick = ()=> renderMap();
 document.getElementById("btn-toggle-sb").onclick = ()=> document.getElementById("map-sb-panel").classList.toggle("hidden");
-document.getElementById("btn-speak").onclick = speak;
 document.getElementById("btn-cap-ok").onclick = ()=> document.getElementById("mod-cap").classList.add("hidden");
 document.getElementById("btn-timeup-ok").onclick = ()=>{ document.getElementById("mod-timeup").classList.add("hidden"); finishGame(); };
 document.getElementById("btn-next-q").onclick = nextStep;
