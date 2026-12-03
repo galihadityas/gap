@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="clay" data-subj="indo">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -104,6 +104,72 @@ tr.weak{background:var(--org-l);font-weight:800}
 .modal-bg{position:fixed;inset:0;background:rgba(19,32,48,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal-card{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;text-align:center}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:12px auto}
+
+/* ===== Clay look, one colour per subject ===== */
+html[data-ui] *{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+/* ---------- CLAY (bold background, soft clay cards, colour-coded subject) ---------- */
+html[data-ui="clay"]{--ink:#241A4F;--line:#E4DCFA;--blue:#3D5AFE;--blue-d:#2A3FB8;--blue-l:#E6EBFF;--org:#FF7A1A;--org-d:#C45200;--org-l:#FFE9D6;--ok:#12803F;--ok-bg:#DDF6E6;--no:#B3261E;--no-bg:#FDE4E1;--bg1:#4326B8;--bg2:#1E0F6B;--accent:#3D5AFE;--accent-l:#E6EBFF}
+html[data-ui="clay"][data-subj="science"]{--bg1:#0E7A63;--bg2:#06463C;--accent:#0E8F6D;--accent-l:#DDF6EC}
+html[data-ui="clay"][data-subj="self"]{--bg1:#7A2FB0;--bg2:#3E1366;--accent:#A233C8;--accent-l:#F5E4FB}
+html[data-ui="clay"][data-subj="indo"]{--bg1:#C26A12;--bg2:#6A3205;--accent:#A9500A;--accent-l:#FFEBD6}
+html[data-ui="clay"],html[data-ui="clay"] body{background:
+ radial-gradient(circle at 8% 18%,#FFC93C 0 5px,transparent 6px),radial-gradient(circle at 92% 12%,#FF8FC8 0 4px,transparent 5px),
+ radial-gradient(circle at 20% 86%,#7CC4FF 0 6px,transparent 7px),radial-gradient(circle at 88% 80%,#C6F45A 0 5px,transparent 6px),
+ radial-gradient(circle at 50% 5%,#fff 0 3px,transparent 4px),radial-gradient(circle at 70% 93%,#FFC93C 0 4px,transparent 5px),
+ radial-gradient(circle at 34% 12%,#7CC4FF 0 3px,transparent 4px),radial-gradient(circle at 5% 60%,#fff 0 3px,transparent 4px),
+ radial-gradient(circle at 96% 50%,#FF8FC8 0 5px,transparent 6px),
+ linear-gradient(160deg,var(--bg1),var(--bg2))}
+html[data-ui="clay"] header{background:transparent;border:none;color:#fff}
+html[data-ui="clay"] header button{color:#fff;background:rgba(255,255,255,.16);border:none;box-shadow:none;border-radius:20px}
+html[data-ui="clay"] header .pill{background:rgba(255,255,255,.16);color:#fff;border:none}
+html[data-ui="clay"] header .pill.org{background:#FFC93C;color:#241A4F}
+html[data-ui="clay"] header .btn-sub{color:#E7DEFF}
+html[data-ui="clay"] button{border:none;border-radius:999px;font-weight:800;background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(36,26,79,.22),inset 0 -3px 0 rgba(36,26,79,.06);transition:transform .08s,box-shadow .08s}
+html[data-ui="clay"] button:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 rgba(36,26,79,.22)}
+html[data-ui="clay"] .btn-org{background:#FFC93C;color:#241A4F;box-shadow:0 6px 0 #C99411}
+html[data-ui="clay"] .btn-blue{background:#7CC4FF;color:#0E2A5C;box-shadow:0 6px 0 #3E8CCF}
+html[data-ui="clay"] .btn-ok{background:#43D39A;color:#073F2A;box-shadow:0 6px 0 #1E9C6D}
+html[data-ui="clay"] .btn-soft{background:var(--accent-l);color:var(--accent);box-shadow:0 5px 0 rgba(36,26,79,.14)}
+html[data-ui="clay"] .card{background:#FCFAFF;border:none;border-radius:38px;padding:28px;box-shadow:0 20px 40px rgba(12,5,55,.45),inset 0 -8px 0 rgba(90,60,200,.07)}
+html[data-ui="clay"] h1{color:var(--accent);font-weight:900;letter-spacing:-.02em}
+html[data-ui="clay"] h2{color:var(--ink);font-weight:900}
+html[data-ui="clay"] .id-sub{color:#6B6190}
+html[data-ui="clay"] .q-tag{background:var(--accent-l);border:none;color:var(--accent);border-radius:999px;font-weight:800}
+html[data-ui="clay"] .pill{border:none;background:var(--accent-l);color:var(--accent);font-weight:800}
+html[data-ui="clay"] .q-prompt{font-size:34px;font-weight:900;color:var(--ink)}
+html[data-ui="clay"] .visual-stage{background:#F1ECFF;border:none;border-radius:30px;box-shadow:inset 0 3px 8px rgba(36,26,79,.08)}
+html[data-ui="clay"] .vis-group{border:none;background:#fff;border-radius:22px;box-shadow:0 4px 0 #DDD3F7}
+html[data-ui="clay"] .vis-chip{border:none;border-radius:18px;background:#fff;box-shadow:0 4px 0 #DDD3F7}
+html[data-ui="clay"] .vis-op{color:var(--accent)}
+html[data-ui="clay"] .opt-btn{min-height:84px;border-radius:26px;font-size:32px;font-weight:900;box-shadow:0 7px 0 #DDD3F7;border:3px solid #fff}
+html[data-ui="clay"] .opt-btn.right{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);box-shadow:0 7px 0 var(--ok)}
+html[data-ui="clay"] .opt-btn.wrong{background:var(--no-bg);color:var(--no);border-color:var(--no);box-shadow:0 7px 0 var(--no)}
+html[data-ui="clay"] .fb-box{border-width:3px;border-radius:28px}
+html[data-ui="clay"] .bubble{border:none;border-radius:24px;box-shadow:0 5px 0 #DDD3F7;background:#fff}
+html[data-ui="clay"] .sb-strip{background:var(--accent-l);border:none;border-radius:24px}
+html[data-ui="clay"] .sb-detail{background:#fff;border:none;border-radius:20px}
+html[data-ui="clay"] .sb-item{border:none;background:#F1ECFF;border-radius:14px}
+html[data-ui="clay"] .stone{border:none;border-radius:28px;min-height:128px;box-shadow:0 7px 0 rgba(36,26,79,.2);color:#241A4F}
+html[data-ui="clay"] .map-grid .stone:nth-child(5n+1){background:#FF9E80;transform:rotate(-2.5deg)}
+html[data-ui="clay"] .map-grid .stone:nth-child(5n+2){background:#8FCBFF;transform:rotate(2deg)}
+html[data-ui="clay"] .map-grid .stone:nth-child(5n+3){background:#FFD866;transform:rotate(-1.5deg)}
+html[data-ui="clay"] .map-grid .stone:nth-child(5n+4){background:#8EE0B4;transform:rotate(2.5deg)}
+html[data-ui="clay"] .map-grid .stone:nth-child(5n+5){background:#D4A8F5;transform:rotate(-2deg)}
+html[data-ui="clay"] .stone.done{outline:5px solid #fff;outline-offset:-5px}
+html[data-ui="clay"] .stone.curr{transform:scale(1.06) rotate(0)!important;box-shadow:0 0 0 6px #fff,0 10px 0 6px rgba(36,26,79,.25)}
+html[data-ui="clay"] .modal-card{background:#FCFAFF;border:none;border-radius:38px;box-shadow:0 20px 40px rgba(12,5,55,.5)}
+html[data-ui="clay"] th{background:var(--accent-l);color:var(--ink)}
+html[data-ui="clay"] th,html[data-ui="clay"] td{border:2px solid var(--line)}
+html[data-ui="clay"] tr.weak{background:var(--org-l)}
+html[data-ui="clay"] .ten-rod,html[data-ui="clay"] .one-cube{border-width:2px}
+
+html[data-ui="clay"] header .btn-soft,html[data-ui="clay"] header .icon-btn{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+html[data-ui="clay"] header .btn-soft .btn-sub,html[data-ui="clay"] header .icon-btn .btn-sub{color:#E7DEFF}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;gap:4px;border:3px solid var(--accent);color:var(--accent);border-radius:12px;padding:12px 32px;margin:16px 0;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px var(--accent);transform:rotate(-5deg);animation:press 320ms cubic-bezier(.22,1,.36,1) both;background:#fff}
+.stamp b{font-size:36px;font-weight:900;line-height:1.1}
+.stamp span{font-size:18px;font-weight:700}
+@keyframes press{from{transform:rotate(-5deg) scale(1.3);opacity:0}to{transform:rotate(-5deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
 </style>
 </head>
 <body>
@@ -200,7 +266,7 @@ tr.weak{background:var(--org-l);font-weight:800}
   </div>
   <div class="hud-group">
     <span class="pill hidden" id="hud-timer">⏱️ 30:00</span>
-    <span class="pill org" id="hud-coins">🪙 0</span>
+    <span class="pill org" id="hud-coins">Stamps 0</span>
     <span class="pill" id="hud-mode">✏️ Practice</span>
     <button class="icon-btn" id="btn-mute" aria-label="Mute Sound">🔊</button>
     <button class="icon-btn" id="btn-pause" aria-label="Pause Game">⏸️</button>
@@ -280,9 +346,9 @@ tr.weak{background:var(--org-l);font-weight:800}
 
   <section id="scr-lesson" class="screen hidden">
     <div class="card" style="text-align:center">
-      <h2 id="les-title">Lesson 1 Complete!</h2>
-      <div style="font-size:52px;margin:8px 0" id="les-stars">⭐⭐⭐</div>
-      <p style="font-size:25px;font-weight:800" id="les-coin-msg">+1 Coin earned!</p>
+      <h2 id="les-title">Lesson 1</h2>
+      <div id="les-stars"></div>
+      <p style="font-weight:700" id="les-coin-msg"></p>
       <div class="cast-row" style="margin:10px 0">
         <div class="char-box">
           <div class="bubble" id="les-cheer">Hebat, Abe!</div>
@@ -695,7 +761,7 @@ function fmtTime(sec){
 
 function updateHud(){
   document.getElementById("hud-prog").textContent = `Q ${Math.min(state.idx+1,TOTAL_Q)}/${TOTAL_Q}`;
-  document.getElementById("hud-coins").textContent = `🪙 ${state.coins}`;
+  document.getElementById("hud-coins").textContent = `Stamps ${state.coins}`;
   document.getElementById("hud-mode").textContent = state.mode === "test" ? "📝 Test" : "✏️ Practice";
   const tEl = document.getElementById("hud-timer");
   if(state.mode === "test"){
@@ -1106,9 +1172,10 @@ function nextStep(){
     for(let i=L*5; i<L*5+5; i++) if(state.answers[i]?.ok) right++;
     state.coins += 1;
     saveState();
-    document.getElementById("les-title").innerHTML = `Lesson ${L+1}: ${LESSONS[L].en} done!<span class="id-sub">Pelajaran ${L+1}: ${LESSONS[L].id} selesai!</span>`;
-    document.getElementById("les-stars").textContent = right===5 ? "⭐⭐⭐" : (right>=3 ? "⭐⭐" : "⭐");
-    document.getElementById("les-coin-msg").innerHTML = `${right}/5 • +1 🪙 (Total: ${state.coins})<span class="id-sub">${right}/5 • +1 Koin (Total: ${state.coins})</span>`;
+    document.getElementById("les-title").innerHTML = `Lesson ${L+1}: ${LESSONS[L].en}<span class="id-sub">Pelajaran ${L+1}: ${LESSONS[L].id}</span>`;
+    const stamp = right===5 ? ["Well done","Bagus sekali"] : (right>=3 ? ["Good work","Kerja bagus"] : ["Keep trying","Terus mencoba"]);
+    document.getElementById("les-stars").innerHTML = `<div class="stamp"><b>${stamp[0]}</b><span>${stamp[1]}</span></div>`;
+    document.getElementById("les-coin-msg").innerHTML = `${right} of 5 right<span class="id-sub">${right} dari 5 benar</span>`;
     document.getElementById("les-cheer").innerHTML = `${CHEERS[L][0]}<span class="id-sub">${CHEERS[L][1]}</span>`;
     document.getElementById("btn-les-next").innerHTML = state.idx >= TOTAL_Q ? "Report 🏆<span class='btn-sub'>Laporan</span>" : "Next ➡️<span class='btn-sub'>Berikutnya</span>";
     showScreen("scr-lesson");
